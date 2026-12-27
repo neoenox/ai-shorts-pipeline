@@ -1,0 +1,6 @@
+# Python dependencies for the test harness / post-processing (not for Blender's embedded Python)
+# Install on Windows:  python -m pip install -r requirements.txt
+pillow>=10.0
+numpy>=1.26
+edge-tts>=7.0
+requests>=2.31

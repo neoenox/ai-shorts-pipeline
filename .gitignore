@@ -1,0 +1,13 @@
+# Generated / heavy artifacts (not for VCS)
+output/
+audio/
+overlays/
+tools/
+__pycache__/
+*.pyc
+*.log
+*.pid
+*.blend1
+r*.mp3
+*.mp4
+*.png
