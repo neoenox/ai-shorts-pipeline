@@ -37,25 +37,30 @@ DURATION = 40.0
 W, H = 1080, 1920
 
 CUT_INFO = {
-    'cut1': {'idx': 1, 'start': 0.0, 'end': 4.0},
-    'cut2': {'idx': 2, 'start': 4.0, 'end': 10.5},
-    'cut3': {'idx': 3, 'start': 10.5, 'end': 17.0},
-    'cut4': {'idx': 4, 'start': 17.0, 'end': 23.0},
-    'cut5': {'idx': 5, 'start': 23.0, 'end': 34.0},
-    'cut6': {'idx': 6, 'start': 34.0, 'end': 40.0},
+    'cut1': {'idx': 1, 'start': 0.0, 'end': 5.2},
+    'cut2': {'idx': 2, 'start': 5.2, 'end': 13.2},
+    'cut3': {'idx': 3, 'start': 13.2, 'end': 20.2},
+    'cut4': {'idx': 4, 'start': 20.2, 'end': 26.2},
+    'cut5': {'idx': 5, 'start': 26.2, 'end': 34.2},
+    'cut6': {'idx': 6, 'start': 34.2, 'end': 40.0},
 }
 
 CAPTIONS = {
-    'c1a': '世界一の駅。',
-    'c1b': '始まりは、小さな停車場でした。',
-    'c2a': 'その名は、新宿駅。',
-    'c2b': '1885年、日本鉄道品川線の\n途中駅として開業。',
-    'c3': '1889年、甲武鉄道が新宿〜立川間で開業。\n新宿は二つの鉄道を結ぶ駅に。',
-    'c4': '京王・小田急が郊外と結び、\n震災後は西へ人が移動。\n駅前に商業が発展。',
-    'c5a': '戦後は東京に人が集まり、\n1964年に駅ビルが完成。',
-    'c5b': '西新宿では副都心開発で\n高層ビル街が形成されました。',
-    'c6a': '鉄道が集まり、人が集まり、\n街が育つ。',
-    'c6b': '小さな停車場は、世界一の\nターミナルへ。',
+    'c1a': 'オタクの聖地、秋葉原。',
+    'c1b': '80年前は、焼け野原でした。',
+    'c2a': '神田に集まった露天商。',
+    'c2b': 'ラジオ部品を売る店が増え、',
+    'c2c': '露店の撤廃令で、ガード下へ移転。',
+    'c3a': 'ガード下に部品の店が並び、',
+    'c3b': '家電も普及。',
+    'c3c': '全国から客が集まる電気街へ。',
+    'c4a': '家電に加え、オーディオや\nビデオも人気に。',
+    'c4b': '日本を代表する家電の街に。',
+    'c5a': '郊外の量販店に押されるなか、',
+    'c5b': 'パソコンが新たな主役に。',
+    'c5c': '専門店にはマニアが集まりました。',
+    'c6a': 'やがてアニメやゲームの店も増加。',
+    'c6b': '世界に知られるオタク文化の\n聖地へ。',
 }
 
 # Colours (RGBA)
@@ -379,10 +384,10 @@ def rounded_card(img, box, radius=22, fill=(10, 17, 21, 196), outline=(218, 181,
 
 
 def draw_brand(img, cut_no):
-    """Top-left series mark. Cut 1 deliberately hides the station name."""
+    """Top-left series mark. Cut 1 deliberately hides the place name."""
     d = ImageDraw.Draw(img)
     d.rectangle((64, 60, 108, 66), fill=GOLD)
-    label = '巨大ターミナル化の物語' if cut_no == 1 else '新宿駅 巨大ターミナル化の物語'
+    label = 'ある街の80年' if cut_no == 1 else '秋葉原の変貌'
     draw_text(img, (122, 44), label, get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 160))
     if cut_no == 1:
         draw_text(img, (1016, 46), 'PROLOGUE', get_font('sans', 24, 'Bold'), GOLD, anchor='ra',
@@ -390,9 +395,12 @@ def draw_brand(img, cut_no):
 
 
 def draw_footer(img, cut_no):
+    # ※注釈は情報過多とShorts下部UI干渉を避けるため冒頭・末尾のみ表示
+    if cut_no not in (1, 6):
+        return
     txt = '※ 模型・配置・配色は模式表現です。史実は資料に基づきます。'
     if cut_no == 6:
-        txt = '※ 模型・配置・配色は模式表現です。史実：JR東日本「駅の情報」・国立国会図書館サーチ ほか'
+        txt = '※ 模型・配置・配色は模式表現です。史実：東京都・秋葉原電気街振興会 ほか公開資料'
         draw_text(img, (W // 2, 1806), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
@@ -441,35 +449,22 @@ def wrap_japanese(text, max_chars):
         out.append(cur)
     return out
 
-def overlay_cut3_legend(img):
-    rounded_card(img, (56, 430, 590, 652), radius=20, fill=(9, 16, 20, 202))
+def overlay_cut2_legend(img):
+    rounded_card(img, (56, 430, 640, 640), radius=20, fill=(9, 16, 20, 202))
     d = ImageDraw.Draw(img)
-    draw_text(img, (80, 448), '路線の色分け（模式）', get_font('sans', 23, 'Bold'), GOLD, shadow=(0, 2, 4, 130))
-    rows = [(BLUE, '日本鉄道 品川線（1885年）'), (ORANGE, '甲武鉄道 新宿〜立川（1889年）')]
+    draw_text(img, (80, 448), '戦後の街並み（模式）', get_font('sans', 23, 'Bold'), GOLD, shadow=(0, 2, 4, 130))
+    rows = [(ORANGE, '露店・闇市の店'), (BLUE, 'ガード下の移転先'), (MAGENTA, '高架（鉄道）')]
     y = 494
     for col, label in rows:
         d.rounded_rectangle((82, y + 8, 106, y + 32), radius=5, fill=col)
         draw_text(img, (124, y), label, get_font('sans', 29, 'SemiBold'), IVORY, shadow=(0, 2, 5, 150))
         y += 46
-    draw_text(img, (80, 604), '※ 配線・接続形状は模式表現です',
+    draw_text(img, (80, 604), '※ 配置・建物は模式表現です',
               get_font('sans', 19, 'Medium'), MUTED, shadow=(0, 2, 4, 130))
 
 
-def overlay_cut4_legend(img):
-    rounded_card(img, (56, 438, 590, 690), radius=20, fill=(9, 16, 20, 202))
-    d = ImageDraw.Draw(img)
-    draw_text(img, (80, 456), '鉄道網の色分け（模式）', get_font('sans', 23, 'Bold'), GOLD, shadow=(0, 2, 4, 130))
-    rows = [(BLUE, '山手線', 82, 502), (ORANGE, '中央線', 82, 548),
-            (MAGENTA, '京王', 392, 502), (SKY, '小田急', 392, 548)]
-    for col, label, x, y in rows:
-        d.rounded_rectangle((x, y + 8, x + 24, y + 32), radius=5, fill=col)
-        draw_text(img, (x + 36, y), label, get_font('sans', 25, 'SemiBold'), IVORY, shadow=(0, 2, 5, 150))
-    draw_text(img, (80, 648), '※ 路線配置・街並みは概括的な模型表現です', get_font('sans', 20, 'Medium'), MUTED,
-              shadow=(0, 2, 4, 130))
-
-
 def make_title_card():
-    """Cut 1 (0.0-4.0 s): mystery opening. The station name is NOT shown here."""
+    """Cut 1 (0.0-5.2 s): prologue over the 1945 ruins. Place name stays hidden."""
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     add_scrims(img, top_h=700, top_alpha=215, bottom_start=1230, bottom_alpha=238)
     draw_brand(img, 1)
@@ -478,15 +473,15 @@ def make_title_card():
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
-    title = '巨大ターミナルは、\nなぜ生まれたのか？'
+    title = '焼け野原から\nオタクの聖地へ'
     draw_text(img, (78, 208), title, get_font('serif', 80, 'Bold'), IVORY, spacing=16, line_spacing=4,
               shadow=(0, 6, 12, 200))
     d.rectangle((84, 484, 300, 487), fill=GOLD)
-    draw_text(img, (84, 504), '始まりは、小さな停車場だった。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
+    draw_text(img, (84, 504), '始まりは、終戦直後の焼け野原だった。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
               shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 560), 'A MINIATURE HISTORY OF A MEGA-TERMINAL', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 560), 'FROM ASHES TO OTAKU MECCA', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 606), '1日 約350万人が行き交う、世界一の駅', get_font('sans', 24, 'Bold'), GOLD_SOFT,
+    draw_text(img, (84, 606), '電気街が、なぜ『聖地』になったのか？', get_font('sans', 24, 'Bold'), GOLD_SOFT,
               shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
@@ -499,44 +494,39 @@ def make_ui(cut_no):
     add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '1885 ｜ 明治18年', '新宿駅、開業', '日本鉄道 品川線の途中駅として',
-                        '1885年3月1日 品川線（品川〜赤羽）開業／後に山手線の一部', era_size=88,
-                        era_is_japanese=True)
+        draw_era_header(img, '1949–1950 ｜ 戦後', 'ガード下の露店街', 'ラジオ部品を売る店が増え、\n露店の撤廃令で高架下へ移転',
+                        '1949 露店撤廃令 → 1950年ごろ移転', era_size=84,
+                        era_is_japanese=True, sub_size=33)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
-        draw_era_header(img, '1889 ｜ 明治22年', '二つの鉄道が接続', '甲武鉄道が新宿〜立川間で開業',
-                        '1889年4月11日／新宿駅で日本鉄道と接続。乗り換えの駅に', era_size=84,
-                        era_is_japanese=True)
-        overlay_cut3_legend(img)
+        draw_era_header(img, '1950s–60s ｜ 高度成長期', '電気街・秋葉原', '家電の普及とともに\n全国から客が集まる街へ',
+                        'ラジオ・家電ブーム', era_size=82,
+                        era_is_japanese=True, sub_size=33)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '1920s–1930s ｜ 大正〜昭和初期', '駅前が商業地に',
-                        '京王・小田急が郊外と結び、\n震災後は西へ人が移り駅前に商業が発展',
-                        '京王1915年・小田急1927年・百貨店の進出／街並みは概括模型', era_size=82,
+        draw_era_header(img, '1970s–80s ｜ 家電の街', '量販店の時代', 'オーディオ・ビデオも人気に\n日本を代表する家電の街へ',
+                        '街並みは模式模型', era_size=80,
                         era_is_japanese=True, sub_size=33)
-        overlay_cut4_legend(img)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '1950s–1970s ｜ 戦後・高度成長期', '駅はさらに巨大化',
-                        '人口集中と再開発が、街を変えた',
-                        '1964年 東口に駅ビル／1970年代 西新宿の副都心開発で高層ビル街（概括）',
-                        era_size=86, era_is_japanese=True)
+        draw_era_header(img, '1990s ｜ 転換期', 'パソコンの街へ', '郊外の量販店に押されるなか\nパソコン専門店にマニアが集まる',
+                        'PC売上が家電を上回る（概略）', era_size=76, era_is_japanese=True, sub_size=31)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
-        draw_text(img, (x, y), 'PRESENT ｜ 現代', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), '現代', get_font('serif', 108, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (x + 260, y + 100), 'PRESENT DAY', get_font('sans', 26, 'Bold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
-        sy = y + 32 + int(108 * 1.30) + 8
-        draw_text(img, (x, sy), '鉄道が集まり、人が集まり、街が育つ', get_font('serif', 36, 'SemiBold'), IVORY,
+        draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+        draw_text(img, (x, y + 32), 'オタク文化の聖地', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (x + 260, y + 100), 'AKIHABARA TODAY', get_font('sans', 26, 'Bold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
+        sy = y + 32 + int(92 * 1.30) + 8
+        draw_text(img, (x, sy), 'アニメ・ゲームの店が増え、世界へ', get_font('serif', 34, 'SemiBold'), IVORY,
                   shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 56), 'JR・京王・小田急・東京メトロ・都営の5社局が乗り入れる（模型）',
-                  get_font('sans', 24, 'Medium'), MUTED, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, sy + 100), 'あなたは新宿駅で迷ったことがありますか？',
+        draw_text(img, (x, sy + 56), '看板・人波は模式表現です', get_font('sans', 24, 'Medium'), MUTED,
+                  shadow=(0, 3, 6, 170))
+        draw_text(img, (x, sy + 100), 'あなたは秋葉原に行ったことがありますか？',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
         draw_footer(img, 6)
     return img
@@ -555,7 +545,7 @@ def draw_caption(img, text, special=False):
     fnt = get_font('sans', size, 'Bold')
     line_h = int(size * 1.34)
     total_h = line_h * len(lines)
-    cy = 1605
+    cy = 1480
     y0 = cy - total_h / 2
     d = ImageDraw.Draw(img)
     d.rectangle((W // 2 - 27, y0 - 26, W // 2 + 27, y0 - 22), fill=GOLD)
@@ -564,18 +554,18 @@ def draw_caption(img, text, special=False):
                   stroke_fill=(7, 12, 16, 225), shadow=(0, 5, 9, 210))
 
 
-def make_underground_label():
+def make_guard_label():
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     box = (58, 1080, 462, 1198)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
     d.rectangle((82, 1100, 100, 1103), fill=GOLD)
-    draw_text(img, (82, 1108), '地下断面（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1154), 'B1 コンコース ／ B2・B3 地下鉄', get_font('sans', 22, 'Medium'), IVORY_SOFT,
+    draw_text(img, (82, 1108), 'ガード下の露店（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1154), '1949年 露店撤廃令で高架下へ移転', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
-    # leader line into the cutaway
-    d.line((104, 1198, 132, 1244), fill=(218, 181, 112, 230), width=3)
-    d.ellipse((126, 1238, 140, 1252), outline=(218, 181, 112, 245), width=3)
+    # leader line toward the guard-shita shops
+    d.line((104, 1198, 240, 1244), fill=(218, 181, 112, 230), width=3)
+    d.ellipse((234, 1238, 248, 1252), outline=(218, 181, 112, 245), width=3)
     return img
 
 
@@ -588,7 +578,7 @@ def build_overlays():
         img.save(p)
         uis[f'cut{cno}'] = p
     title = make_title_card(); title.save(OVER / 'ui_cut1_title.png')
-    ug = make_underground_label(); ug.save(OVER / 'label_underground.png')
+    ug = make_guard_label(); ug.save(OVER / 'label_guard.png')
     # captions: rendered later from timing json (needs audio stage)
     timing = json.loads((AUDIO / 'narration_timing.json').read_text(encoding='utf-8'))
     for c in timing['captions']:
@@ -632,15 +622,15 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         cur = label
         ov_idx += 1
 
-    # UI per cut (Cut 1 is the mystery prologue title card; no station name is shown)
-    add_overlay(OVER / 'ui_cut1_title.png', 0.0, 4.0, 'v1')
-    add_overlay(OVER / 'ui_cut2.png', 4.0, 10.5, 'v2')
-    add_overlay(OVER / 'ui_cut3.png', 10.5, 17.0, 'v3')
-    add_overlay(OVER / 'ui_cut4.png', 17.0, 23.0, 'v4')
-    add_overlay(OVER / 'ui_cut5.png', 23.0, 34.0, 'v5')
-    add_overlay(OVER / 'ui_cut6.png', 34.0, 40.0, 'v6')
-    # underground label: shown once, after the cover opens and the camera reaches the cutaway (Cut 5)
-    add_overlay(OVER / 'label_underground.png', 31.40, 34.0, 'v7', enable_expr="between(t,31.40,33.999)")
+    # UI per cut (Cut 1 is the prologue title card over the 1945 ruins)
+    add_overlay(OVER / 'ui_cut1_title.png', 0.0, 5.2, 'v1')
+    add_overlay(OVER / 'ui_cut2.png', 5.2, 13.2, 'v2')
+    add_overlay(OVER / 'ui_cut3.png', 13.2, 20.2, 'v3')
+    add_overlay(OVER / 'ui_cut4.png', 20.2, 26.2, 'v4')
+    add_overlay(OVER / 'ui_cut5.png', 26.2, 34.2, 'v5')
+    add_overlay(OVER / 'ui_cut6.png', 34.2, 40.0, 'v6')
+    # guard-shita label: shown during the market-era cut, once the stalls are visible
+    add_overlay(OVER / 'label_guard.png', 8.20, 13.0, 'v7', enable_expr="between(t,8.20,12.999)")
     # subtitles, exactly on narration windows
     for c in timing['captions']:
         add_overlay(OVER / f"sub_{c['id']}.png", c['start'], c['end'], f"vsub_{c['id']}")
@@ -654,7 +644,7 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-r', '30',
         '-profile:v', 'high', '-level', '4.2', '-movflags', '+faststart',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-        '-t', '40.0', '-metadata', 'title=巨大ターミナルは、なぜ生まれたのか？',
+        '-t', '40.0', '-metadata', 'title=焼け野原からオタクの聖地へ　秋葉原80年の変貌',
         '-metadata', 'comment=Procedural Blender 4.5 diorama; history sources in README/sources_and_credits.txt',
         str(out_path)]
     print('[mux] ffmpeg inputs:', len(inputs) // 2, 'overlay windows:', ov_idx - 2)
@@ -665,8 +655,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['audio', 'overlays', 'mux', 'all'], default='all')
-    ap.add_argument('--frames-dir', default=str(OUT / 'frames_final'))
-    ap.add_argument('--out', default=str(OUT / 'shinjuku_shorts_1080x1920.mp4'))
+    ap.add_argument('--frames-dir', default=str(OUT / 'frames_akiba'))
+    ap.add_argument('--out', default=str(OUT / 'akihabara_shorts_1080x1920.mp4'))
     ap.add_argument('--res', default='1080x1920')
     ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='slow')

@@ -9,6 +9,34 @@ Blender 4.5 LTS（Eevee Next）＋ Python だけで、40秒・1080×1920・30fps
 
 ---
 
+## 第2弾：秋葉原「焼け野原からオタクの聖地へ」（2026-12-28・v3.0）
+
+同じパイプラインで制作した2本目のShorts。**`output/akihabara_shorts_1080x1920.mp4`**
+（40.000秒・1080×1920・30fps・H.264/AAC・-15.27 LUFS・約25.4MiB・26,620,319 bytes）。
+
+- テーマ：1945年焼け野原 → 1949–50年ガード下露店街 → 1950–60年代電気街 →
+  1970–80年代量販店 → 1990年代PC店 → 現在のオタクの聖地、の6時代。
+- 台本はChatGPTレビュー（`docs/chatgpt_review_akihabara.md`、6.5/10「要修正」）を反映したv2.1、
+  音声・字幕はGoogle AIレビュー（`docs/google_ai_review_akihabara.md`、6.2/10）を反映したv2.2。
+  史実リサーチは `docs/akihabara_research.md`。
+- 3Dシーンは `scripts/build_akihabara.py`（`build_shorts.py` の素材・Era・カメラ・
+  レンダリング基盤を再利用し、秋葉原固有の小物を追加）。Blenderシーンは
+  `output/akihabara_diorama.blend`。
+- **v3.0（映像改訂）**：Google AI指摘の映像面を対応するため全1200フレームを再レンダリング。
+  時代シルエット差（露店列→店舗列の置き換わり・瓦礫増量・時代別ライティンググレード）、
+  ネオン強化（ブレード大型化・ダブルブレード・看板15基・ヒーロータワー2基・人通り40人）、
+  カメラワーク差別化（時代ごとのアングル）＋ループ設計（cut6終了ポーズ＝cut1開始ポーズ）。
+  詳細は `docs/phase_report.md` の「秋葉原動画 v3.0」節。
+- 字幕・UI・ガード下ラベル等は `scripts/postprocess.py` を秋葉原用に更新済み
+  （カット境界 0–5.2 / 5.2–13.2 / 13.2–20.2 / 20.2–26.2 / 26.2–34.2 / 34.2–40.0）。
+- フレーム：`output/frames_akiba_v3/`（v3.0用）。旧版は `output/frames_akiba/`。
+- プレビュー：`output/preview_akiba_540p.mp4`。検証は `docs/validation_report.json`（全PASS）。
+- SHA-256：`f6a8014cef1606a1a36859c5e07019bc5bfd42294531479bdafe7601357bd675`
+
+以下は新宿駅動画（v3.2）の詳細です。
+
+---
+
 ## 1. 完成動画（v3.2）
 
 | 項目 | 値 |
