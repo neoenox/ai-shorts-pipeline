@@ -215,15 +215,25 @@ def make_neon_mb(color='neon_pink', w=0.16, h=1.1, vertical=True):
     return mb
 
 
-def make_kanban_mb(color='neon_pink', w=0.9, h=0.28):
-    """Horizontal shopfront neon board (faces -y toward the main street)."""
+def make_kanban_mb(color='neon_pink', w=0.9, h=0.28, z0=1.15):
+    """Horizontal shopfront neon board with a mounting pole (faces -y)."""
     mb = MB()
-    mb.box(-w / 2 - 0.03, w / 2 + 0.03, -0.05, 0.05, 1.15, 1.15 + h + 0.06, 'sign_dark')
-    mb.box(-w / 2, w / 2, -0.065, 0.065, 1.15 + 0.03, 1.15 + h + 0.03, color)
+    # mounting pole at the right end, rising from the sidewalk
+    mb.box(w / 2 - 0.02, w / 2 + 0.06, -0.03, 0.03, 0.02, z0 + h + 0.10, 'steel_dark')
+    mb.box(-w / 2 - 0.03, w / 2 + 0.03, -0.05, 0.05, z0, z0 + h + 0.06, 'sign_dark')
+    mb.box(-w / 2, w / 2, -0.065, 0.065, z0 + 0.03, z0 + h + 0.03, color)
     # small vertical tick marks like painted signage
     for k in range(3):
         mb.box(-w / 2 + 0.08 + k * (w - 0.2) / 2, -w / 2 + 0.13 + k * (w - 0.2) / 2,
-               -0.075, 0.075, 1.15 + 0.05, 1.15 + h - 0.02, 'sign_dark')
+               -0.075, 0.075, z0 + 0.05, z0 + h - 0.02, 'sign_dark')
+    return mb
+
+
+def make_neon_panel_mb(color='neon_cyan', s=0.42, z0=2.0):
+    """Square facade neon panel (building-mounted, multi-color layer)."""
+    mb = MB()
+    mb.box(-s / 2 - 0.03, s / 2 + 0.03, -0.04, 0.04, z0, z0 + s + 0.06, 'sign_dark')
+    mb.box(-s / 2, s / 2, -0.055, 0.055, z0 + 0.03, z0 + s + 0.03, color)
     return mb
 
 
@@ -755,16 +765,24 @@ def build_era_1990():
     build_postwar_base(era, rng, dict(st_h=2.3, st_wall='bld_white', st_sign='sign_teal', seed=41))
     add_guard_shops(era, rng, n_stalls=0, n_shops=16)
     # PC specialty shops: dense small signage blocks + monitor props
+    # (kept low along the street, but taller blocks fill the skyline so the
+    # district does not look emptied out vs the 1980s)
     pc_specs = [
-        dict(w=.95, d=1.0, h=1.5, wall='bld_cream', accent='awning_blue', sign=True),
-        dict(w=1.05, d=1.1, h=1.7, wall='bld_sand', accent='awning_red', sign=True),
-        dict(w=.9, d=.95, h=1.4, wall='bld_teal', accent='awning_green', sign=True),
-        dict(w=1.0, d=1.05, h=1.6, wall='bld_rose', accent='awning_blue', sign=True),
+        dict(w=.95, d=1.0, h=1.5, floors=3, wall='bld_cream', accent='awning_blue', sign=True),
+        dict(w=1.05, d=1.1, h=1.7, floors=3, wall='bld_sand', accent='awning_red', sign=True),
+        dict(w=.9, d=.95, h=1.4, floors=3, wall='bld_teal', accent='awning_green', sign=True),
+        dict(w=1.0, d=1.05, h=1.6, floors=3, wall='bld_rose', accent='awning_blue', sign=True),
+        dict(w=1.15, d=1.2, h=2.5, floors=5, wall='bld_white', accent='awning_blue', sign=True),
+        dict(w=1.25, d=1.3, h=3.1, floors=6, wall='tower_beige', accent='tower_steel',
+             sign=False, win='window_blue'),
     ]
     pc_variants = []
     for i, s in enumerate(pc_specs):
-        mbk = bs.make_block_mb(w=s['w'], d=s['d'], h=s['h'], wall=s['wall'], win='window_dark',
-                               accent=s['accent'], floors=3, cols_s=2, cols_e=2,
+        mbk = bs.make_block_mb(w=s['w'], d=s['d'], h=s['h'], wall=s['wall'],
+                               win=s.get('win', 'window_dark'),
+                               accent=s['accent'], floors=s['floors'],
+                               cols_s=2 if s['floors'] <= 3 else 3,
+                               cols_e=2 if s['floors'] <= 3 else 3,
                                rng=random.Random(120 + i), shopfront=True, roofbox=True,
                                sign=s['sign'], glass_band=False, lit_frac=0.15,
                                base_mat='concrete_dark')
@@ -775,11 +793,11 @@ def build_era_1990():
         rows.append((x, -4.45, 0.0))
     for i, x in enumerate((-6.8, -5.4, -3.6, 6.5, 7.4)):
         rows.append((x, -7.8, math.pi))
-    for i, x in enumerate((-5.8, -3.6, -1.4, 6.6, 7.5)):
+    for i, x in enumerate((-5.8, -3.6, -1.4, 1.8, 4.2, 6.6, 7.5)):
         rows.append((x, 6.5 + (i % 2) * 1.1, 0.0))
     avoid = [(-1.4, 3.9, -11.6, 11.6), (4.0, 5.6, -11.6, 11.6), (3.3, 4.4, -3.2, 2.2)]
     prects = add_city_rows(era, rng, pc_variants, rows, avoid, birth0=0.15)
-    placed, _ = scatter_avoid_blocks(era, rng, pc_variants, 8, avoid + prects, z=0.048,
+    placed, _ = scatter_avoid_blocks(era, rng, pc_variants, 14, avoid + prects, z=0.048,
                                      birth0=0.3, spacing=0.13, max_tries=20000)
     # CRT monitor stacks on the sidewalk (the 'PC street' look)
     mon_meshes = [bs.mb_to_mesh(make_monitor_mb(screen='screen_glow' if k == 1 else 'screen_dark'),
@@ -845,36 +863,56 @@ def build_era_modern():
         rows.append((x, 6.5 + (i % 2) * 1.1, 0.0))
     avoid = [(-1.4, 3.9, -11.6, 11.6), (4.0, 5.6, -11.6, 11.6), (3.3, 4.4, -3.2, 2.2)]
     prects = add_city_rows(era, rng, shop_variants, rows, avoid, birth0=0.1)
-    placed, _ = scatter_avoid_blocks(era, rng, shop_variants, 8, avoid + prects, z=0.048,
+    placed, _ = scatter_avoid_blocks(era, rng, shop_variants, 14, avoid + prects, z=0.048,
                                      birth0=0.25, spacing=0.13, max_tries=20000)
-    # vertical neon sign forest along the main street + near the station
-    neon_spots = [(-6.2, -5.12), (-4.8, -5.12), (-3.2, -5.12), (-1.6, -5.12), (0.2, -5.12),
-                  (2.8, -5.12), (5.9, -5.12), (7.3, -5.12), (-5.6, -7.02), (-3.0, -7.02),
-                  (-0.6, -7.02), (1.2, -7.02), (2.4, -7.02), (4.4, -7.02), (6.2, -7.02),
-                  (7.5, -7.02), (2.6, -2.4), (2.5, 1.2), (2.4, 3.4), (-1.0, 5.75),
-                  (1.8, 6.0), (4.8, 3.6), (-4.2, 5.9), (5.6, -1.6), (-2.4, -7.6),
-                  (3.4, 5.8), (-6.0, 5.9), (0.8, -5.12), (-4.4, -5.12), (1.0, -5.12),
-                  (-5.2, -7.02), (3.6, -7.02), (-0.8, 5.9), (5.2, 6.1)]
+    # neon signs mounted ON building facades (no floating pillars):
+    # south row fronts ~y=-5.3, far row fronts ~y=-6.9, north row fronts ~y=5.6/6.7
+    neon_spots = [(-6.6, -5.38), (-4.2, -5.38), (-1.8, -5.38), (0.6, -5.38), (7.4, -5.38),
+                  (-6.8, -6.92), (-5.4, -6.92), (-3.6, -6.92), (6.5, -6.92), (7.4, -6.92),
+                  (-5.8, 5.62), (-1.4, 5.62), (7.5, 5.62), (-3.6, 6.72), (6.6, 6.72)]
     neon_meshes = {}
     for i, (x, y) in enumerate(neon_spots):
         col = neon_colors[i % len(neon_colors)]
         key = (col, i % 3)
         if key not in neon_meshes:
-            h = rng.uniform(1.1, 1.9)
-            neon_meshes[key] = bs.mb_to_mesh(make_neon_mb(color=col, w=rng.uniform(0.20, 0.30),
+            h = rng.uniform(1.2, 2.0)
+            neon_meshes[key] = bs.mb_to_mesh(make_neon_mb(color=col, w=rng.uniform(0.18, 0.26),
                                                            h=h, vertical=(i % 4 != 3)),
                                              f'VAR_neon_{col}_{i%3}')
         era.add_instance(f'Neon_{i:02d}', neon_meshes[key], loc=(x, y, 0.048),
-                         rot_z=rng.uniform(-0.2, 0.2), instant=False,
+                         rot_z=rng.uniform(-0.06, 0.06), instant=False,
                          birth=0.3 + i * 0.07 + rng.uniform(0, 0.2), dur=0.45, style='uniform')
-    # horizontal kanban signs across the south shopfronts (big readable neon bands)
-    kanban_spots = [(-6.6, -5.02), (-5.4, -5.02), (-4.2, -5.02), (-3.0, -5.02), (-1.8, -5.02),
-                    (-0.4, -5.02), (0.9, -5.02), (2.6, -5.02), (4.6, -5.02), (5.9, -5.02),
-                    (-4.0, 5.95), (-1.5, 5.95), (1.0, 5.95), (3.6, 5.95), (6.2, 5.95)]
-    for i, (x, y) in enumerate(kanban_spots):
+    # small square neon panels on upper facades (multi-color layered look)
+    panel_spots = [(-6.2, -5.33, 2.6), (-3.4, -5.33, 3.1), (-0.6, -5.33, 2.3),
+                   (7.2, -5.33, 3.4), (-6.4, -6.87, 2.9), (-4.6, -6.87, 2.4),
+                   (6.9, -6.87, 3.2), (-5.4, 5.57, 2.7), (-1.0, 5.57, 3.3),
+                   (7.2, 6.67, 2.5), (-3.6, 6.72, 3.6), (-5.8, 5.57, 3.4)]
+    panel_meshes = {}
+    for i, (x, y, z0) in enumerate(panel_spots):
+        col = neon_colors[(i * 2 + 3) % len(neon_colors)]
+        key = (col, i % 2)
+        if key not in panel_meshes:
+            panel_meshes[key] = bs.mb_to_mesh(
+                make_neon_panel_mb(color=col, s=rng.uniform(0.36, 0.5), z0=0.0),
+                f'VAR_panel_{col}_{i%2}')
+        # panel mb is built at z0=0 and shifted via object location z
+        ob = era.add_instance(f'Panel_{i:02d}', panel_meshes[key],
+                              loc=(x, y, 0.048 + z0), rot_z=rng.uniform(-0.04, 0.04),
+                              instant=False, birth=0.4 + i * 0.05 + rng.uniform(0, 0.15),
+                              dur=0.4, style='uniform')
+    # horizontal kanban signs across shopfronts (mounted with poles, two heights)
+    kanban_spots = [(-6.5, -5.30, 0.85), (-5.5, -5.30, 1.35), (-4.5, -5.30, 0.9),
+                    (-3.5, -5.30, 1.4), (-2.5, -5.30, 0.95), (-1.5, -5.30, 1.3),
+                    (-0.5, -5.30, 0.9), (0.2, -5.30, 1.35), (7.5, -5.30, 1.1),
+                    (-6.5, -6.87, 1.2), (-5.0, -6.87, 0.9), (-3.9, -6.87, 1.4),
+                    (6.7, -6.87, 1.0), (7.3, -6.87, 1.45),
+                    (-5.5, 5.57, 1.0), (-1.5, 5.57, 1.35), (7.3, 6.67, 0.95),
+                    (6.6, 6.67, 1.2), (7.5, 5.57, 0.9)]
+    for i, (x, y, z0) in enumerate(kanban_spots):
         col = neon_colors[(i * 2 + 1) % len(neon_colors)]
         kmb = bs.mb_to_mesh(make_kanban_mb(color=col, w=rng.uniform(0.7, 1.0),
-                                          h=rng.uniform(0.22, 0.32)), f'VAR_kanban_{i}')
+                                          h=rng.uniform(0.22, 0.32), z0=z0),
+                            f'VAR_kanban_{i}')
         era.add_instance(f'Kanban_{i:02d}', kmb, loc=(x, y, 0.048),
                          rot_z=rng.uniform(-0.05, 0.05), instant=False,
                          birth=0.4 + i * 0.06 + rng.uniform(0, 0.15), dur=0.4, style='uniform')
@@ -964,7 +1002,7 @@ CUT_POSES_AKIBA = {
     'cut6': ((1027, 1200), [
         (0.00, 12.0, 26.0, 30.0, 1.5, -4.0, 1.6, 2.0, -4.5, 1.4, 0.48),
         (0.45, 16.0, 40.0, 44.0, 0.8, -2.0, 2.4, 0.5, -2.5, 2.0, 0.56),
-        (1.00, 20.0, 40.0, 60.0, 0.5, -0.6, 1.2, 0.6, -0.7, 1.0, 0.58),
+        (1.00, 20.0, 40.0, 62.0, 0.6, -0.6, 1.0, 0.9, -0.7, 0.8, 0.60),
     ], 'smooth'),
 }
 

@@ -424,3 +424,26 @@
 - SHA-256：`f6a8014cef1606a1a36859c5e07019bc5bfd42294531479bdafe7601357bd675`
 - `validate_output.py`：**PASS（全チェック）** → `docs/validation_report.json`。
 - ナレーション・字幕・オーバーレイはv2.2から変更なし。
+
+### 秋葉原動画 v3.1（2026-12-29）：Google AI v3.0レビュー（約6.5/10）反映・3回目の3D改修
+- v3.0のGoogle AIレビュー（`docs/google_ai_review_akihabara_v30.md`）で残った指摘に対応：
+  1. **1990sの建物欠損**：1980s比で街区がスカスカに見えた問題を修正。PC専門店バリアントに
+     高層タイプ（h2.5/5F・h3.1/6F）を追加し、北側rowに建物を2区画追加、散布数8→14に増量。
+     「撤去・空き地化」ではなく「看板の多いPC店街」として密度を維持。
+  2. **ネオンの「発光柱」化**：空間に浮いた光の帯に見えていたため、全サインを建物ファサードに
+     密着配置する構成に作り替え。南row前面(y≈-5.3/-6.9)・北row前面(y≈5.6/6.7)の実在建物位置に
+     ブレード15基・新規スクエアパネル12基（`make_neon_panel_mb`、多色レイヤー）・
+     ポール付き櫛看板19基（`make_kanban_mb`にz0可変と支柱追加）を配置。開けた場所にあった
+     ネオンは撤去し、ヒーロータワーのみに集約。
+  3. **ループ強化**：cut6終了キーフレームをcut1開始ポーズと完全一致（az20/el40/dist62、
+     target(0.6,-0.6,1.0)/focus(0.9,-0.7,0.8)/fstop0.60）に修正。前回はdist60・focusが微妙にずれていた。
+  4. **postprocess**：cut6の「AKIHABARA TODAY」が「オタク文化の聖地」見出しに重なっていたのを
+     右上（x=1016, anchor='ra'）へ移動。レンダリング不要の修正。
+- フレーム：`output/frames_akiba_v4/frame_0001-1200.png`（1080×1920, samples=12, 約72分）。
+- シーン：`output/akihabara_diorama.blend`（566 objects / 257 meshes / 180 materials / ~65.2k tris）。
+- `output/akihabara_shorts_1080x1920.mp4` 再合成（27,134,487 bytes / 5.43Mbps / -15.27 LUFS）、
+  `preview_akiba_540p.mp4` 更新。
+- SHA-256：`52c3388f950f102a3b65b66ed6e8f5658fad215f9afeee728a87f72f8fd00c65`
+- `validate_output.py --video output/akihabara_shorts_1080x1920.mp4 --frames-dir output/frames_akiba_v4`：
+  **PASS（全チェック）**。
+- ナレーション・字幕はv2.2から変更なし。

@@ -520,7 +520,8 @@ def make_ui(cut_no):
         x = 64; y = 132
         draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
         draw_text(img, (x, y + 32), 'オタク文化の聖地', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (x + 260, y + 100), 'AKIHABARA TODAY', get_font('sans', 26, 'Bold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
+        draw_text(img, (1016, y + 40), 'AKIHABARA TODAY', get_font('sans', 26, 'Bold'), GOLD_SOFT,
+                  anchor='ra', shadow=(0, 3, 6, 170))
         sy = y + 32 + int(92 * 1.30) + 8
         draw_text(img, (x, sy), 'アニメ・ゲームの店が増え、世界へ', get_font('serif', 34, 'SemiBold'), IVORY,
                   shadow=(0, 4, 8, 190))
