@@ -447,3 +447,27 @@
 - `validate_output.py --video output/akihabara_shorts_1080x1920.mp4 --frames-dir output/frames_akiba_v4`：
   **PASS（全チェック）**。
 - ナレーション・字幕はv2.2から変更なし。
+
+### 秋葉原動画 v3.1 Google AIレビュー（2026-12-29）：6.8/10
+- `docs/google_ai_review_akihabara_v31.md`。1990s密度・タイトル被りは改善確認。
+  残指摘：①カット6に巨大発光柱（ヒーロータワー）が残存 ②ループのカメラ一致が視覚的に未達
+  ③カット2ガード下の密集度不足 ④カット4〜6の時代記号不足 ⑤上部UI過多。
+
+### 秋葉原動画 v3.2（2026-12-29）：v3.1レビュー反映・4回目の3D改修
+- `scripts/build_akihabara.py` 改修＋全1200フレーム再レンダリング（`output/frames_akiba_v5/`）：
+  1. **発光柱の撤去**：MODERNのヒーロー看板タワー2基（h7.55/3.9の自立発光柱）を削除し、
+     実在建物の屋上に載る横長屋上看板7基（`make_roofband_mb`、南row4基・奥row3基、
+     建物バリアントの実高さに合わせたz配置・奥rowはπ回転で街側を向く）に置き換え。
+  2. **ガード下の密集度**：露店スポットを3列×15→4列×16＋南縁前列6の計70候補に増やし
+     露店26→38基、木箱・真空管小物10→16個、1949の群衆16→27人（高架下に11人追加）。
+  3. **時代記号**：1980sの量販店2棟（h2.6/2.9）に屋上看板（sign_teal/awning_red）追加。
+     MODERNの車両6→8台。色温度差を強調（1990s=蛍光灯っぽい寒色寄り、現在=マゼンタ系夕景）。
+  4. **postprocess**：cut6の「AKIHABARA TODAY」を右上隅（y56）へ移動し上部の窮屈さを解消。
+- ループのカメラポーズはv3.1で完全一致済み（照明は時代グレードのため意図的に異なる）。
+- シーン：604 objects / 266 meshes / ~65.6k tris（`output/akihabara_diorama.blend`）。
+- `output/akihabara_shorts_1080x1920.mp4` 再合成（27,165,190 bytes / -15.27 LUFS）、
+  `preview_akiba_540p.mp4` 更新。
+- SHA-256：`6bcddfdd9d57c9bd5e23dc967daa88eefb590e868c3b878559b08264cf1db4ea`
+- `validate_output.py --video ... --frames-dir output/frames_akiba_v5`：**PASS（全チェック）**。
+- 注：レンダリング中にフレーム216でBlenderが一度落ちたため、既存フレームスキップ機構で
+  216〜1200を再開して完了（シーンはシード固定で決定的）。

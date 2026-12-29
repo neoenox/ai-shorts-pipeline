@@ -237,6 +237,14 @@ def make_neon_panel_mb(color='neon_cyan', s=0.42, z0=2.0):
     return mb
 
 
+def make_roofband_mb(w=1.0, color='neon_white'):
+    """Horizontal rooftop sign band (faces -y); era marker for skyline reads."""
+    mb = MB()
+    mb.box(-w / 2, w / 2, -0.05, 0.05, 0.0, 0.24, 'sign_dark')
+    mb.box(-w / 2 + 0.04, w / 2 - 0.04, -0.075, 0.075, 0.04, 0.20, color)
+    return mb
+
+
 def make_vending_mb(color='appliance_w'):
     mb = MB()
     mb.box(-0.20, 0.20, -0.16, 0.16, 0.02, 0.92, color)
@@ -487,10 +495,13 @@ def add_guard_shops(era, rng, n_stalls, n_shops, stall_specs=None, shop_z=0.048)
         stall_variants.append({'mesh': bs.mb_to_mesh(smb, f'VAR_stall_{i}'), 'w': 0.8, 'd': 0.65, 'h': 0.55})
     spots = []
     # guard-shita market: dense columns running north-south under the deck
-    for col_x in (2.0, 2.7, 3.38):
-        for k in range(15):
-            y = -4.5 + k * 0.64 + rng.uniform(-0.05, 0.05)
+    for col_x in (1.95, 2.45, 2.95, 3.38):
+        for k in range(16):
+            y = -4.55 + k * 0.60 + rng.uniform(-0.05, 0.05)
             spots.append((col_x + rng.uniform(-0.05, 0.05), y))
+    # front row spilling out from under the deck's south edge (market crowdedness)
+    for k in range(6):
+        spots.append((-0.7 + k * 0.72 + rng.uniform(-0.04, 0.04), -5.15 + rng.uniform(-0.05, 0.05)))
     rng.shuffle(spots)
     for i, (x, y) in enumerate(spots[:n_stalls]):
         v = stall_variants[i % len(stall_variants)]
@@ -502,7 +513,7 @@ def add_guard_shops(era, rng, n_stalls, n_shops, stall_specs=None, shop_z=0.048)
     if n_stalls > 0:
         crate_mesh = bs.mb_to_mesh(make_crate_mb(), 'VAR_crate')
         tube_meshes = [bs.mb_to_mesh(make_tube_cluster_mb(seed=s), f'VAR_tubes_{s}') for s in range(3)]
-        for i, (x, y) in enumerate(spots[n_stalls:n_stalls + 10]):
+        for i, (x, y) in enumerate(spots[n_stalls:n_stalls + 16]):
             if i % 2 == 0:
                 era.add_instance(f'Crate_{i:02d}', crate_mesh, loc=(x + 0.1, y - 0.15, 0.048),
                                  rot_z=rng.uniform(0, 3), instant=False,
@@ -565,7 +576,7 @@ def build_era_1949():
     bs.add_cover(era, 'Cover_Earth')
     rng = random.Random(1949)
     build_postwar_base(era, rng, dict(st_h=1.3, st_wall='timber_mid', st_sign='sign_red', seed=11))
-    add_guard_shops(era, rng, n_stalls=26, n_shops=0)
+    add_guard_shops(era, rng, n_stalls=38, n_shops=0)
     # low wooden shops along the main street (south side faces camera)
     vshop = []
     for i, s in enumerate([
@@ -592,7 +603,10 @@ def build_era_1949():
     # people: market crowd
     spots = [(-5.5, -5.6), (-4.2, -5.4), (-2.9, -5.7), (-1.4, -5.5), (0.2, -5.6), (1.4, -5.4),
              (2.4, -2.8), (2.6, -0.6), (2.4, 1.6), (3.6, -1.8), (-3.4, -5.5), (5.6, -5.5),
-             (6.4, -2.0), (-0.5, 3.4), (1.4, 3.6), (5.0, 1.0)]
+             (6.4, -2.0), (-0.5, 3.4), (1.4, 3.6), (5.0, 1.0),
+             # crowd packed under the guard deck
+             (2.3, -3.6), (2.5, -1.2), (2.2, 0.7), (3.0, 2.6), (1.9, -2.3), (3.2, -0.6),
+             (2.6, 3.5), (1.8, 1.3), (3.3, -3.1), (2.1, 4.1), (2.9, -4.0)]
     add_people(era, rng, spots, prefix='P49', birth0=0.5)
     # a truck and a car on the main street
     for i, (col, kind, x, y, rot) in enumerate((('car_dark', 'truck', -2.0, -6.45, 0.0),
@@ -702,6 +716,11 @@ def build_era_1980():
                                lit_frac=0.12, base_mat='concrete_dark')
         era.add(f'BigStore_{i}', mbk, loc=big_locs[i], instant=False,
                 birth=0.2 + i * 0.15, dur=0.55, style='uniform')
+    # rooftop sign bands on the two tallest department stores (era marker)
+    for i, (x, z, col) in enumerate(((-6.7, 2.62, 'sign_teal'), (-2.2, 2.92, 'awning_red'))):
+        era.add(f'RoofBand_{i}', make_roofband_mb(w=1.05, color=col),
+                loc=(x, -5.32, 0.048 + z), instant=False,
+                birth=0.7 + i * 0.2, dur=0.45, style='uniform')
     # appliance displays on the sidewalk in front of the big stores
     app_meshes = [bs.mb_to_mesh(make_appliance_display_mb(kind=k), f'VAR_app_{k}') for k in range(3)]
     for i, (x, y) in enumerate(((-6.3, -5.7), (-5.0, -5.5), (-3.7, -5.8), (-2.4, -5.6),
@@ -916,22 +935,18 @@ def build_era_modern():
         era.add_instance(f'Kanban_{i:02d}', kmb, loc=(x, y, 0.048),
                          rot_z=rng.uniform(-0.05, 0.05), instant=False,
                          birth=0.4 + i * 0.06 + rng.uniform(0, 0.15), dur=0.4, style='uniform')
-    # hero: stacked-sign tower near the station (Radio-Kaikan vibe) + a second tower
-    hero = MB()
-    hero.box(-0.62, 0.62, -0.62, 0.62, 0.02, 0.55, 'tower_dark')
-    for k, (col, zz) in enumerate((('neon_pink', 0.55), ('neon_cyan', 1.65), ('neon_yellow', 2.75),
-                                   ('neon_green', 3.85), ('neon_purple', 4.95), ('neon_white', 6.05))):
-        hero.box(-0.34, 0.34, -0.34, 0.34, zz, zz + 1.0, col)
-    hero.box(-0.42, 0.42, -0.42, 0.42, 7.05, 7.55, 'sign_dark')
-    era.add('Hero_Sign_Tower', hero, loc=(3.6, -3.4, 0.05), instant=False, birth=0.5, dur=0.8,
-            style='grow_xy')
-    hero2 = MB()
-    hero2.box(-0.45, 0.45, -0.45, 0.45, 0.02, 0.45, 'tower_dark')
-    for k, (col, zz) in enumerate((('neon_cyan', 0.45), ('neon_pink', 1.5), ('neon_yellow', 2.55))):
-        hero2.box(-0.26, 0.26, -0.26, 0.26, zz, zz + 0.95, col)
-    hero2.box(-0.32, 0.32, -0.32, 0.32, 3.5, 3.9, 'sign_dark')
-    era.add('Hero_Sign_Tower2', hero2, loc=(5.6, -1.6, 0.05), instant=False, birth=0.7, dur=0.8,
-            style='grow_xy')
+    # rooftop sign bands on the tall shop blocks (era marker; replaces the
+    # old free-standing hero towers that read as giant light pillars)
+    roof_spots = [(-5.9, -5.30, 3.60, 'neon_white', 0.0), (-3.9, -5.30, 4.35, 'neon_cyan', 0.0),
+                  (-1.9, -5.30, 3.00, 'neon_pink', 0.0), (0.4, -5.30, 3.60, 'neon_yellow', 0.0),
+                  (-6.8, -6.98, 3.60, 'neon_green', math.pi), (-3.6, -6.98, 4.35, 'neon_purple', math.pi),
+                  (7.4, -6.98, 3.00, 'neon_white', math.pi)]
+    for i, (x, y, z, col, flip) in enumerate(roof_spots):
+        rb = bs.mb_to_mesh(make_roofband_mb(w=rng.uniform(0.8, 1.1), color=col),
+                           f'VAR_roofband_{i}')
+        era.add_instance(f'RoofBand_{i:02d}', rb, loc=(x, y, 0.048 + z),
+                         rot_z=flip + rng.uniform(-0.04, 0.04), instant=False,
+                         birth=0.5 + i * 0.08 + rng.uniform(0, 0.15), dur=0.4, style='uniform')
     # vending machine row on the plaza edge
     vend_mesh = bs.mb_to_mesh(make_vending_mb('appliance_k'), 'VAR_vend')
     for i in range(4):
@@ -952,6 +967,8 @@ def build_era_modern():
         ('car_yellow', 'taxi', 5.6, -5.75, math.pi, 5.6, -5.6),
         ('car_dark', 'car', 4.7, -3.0, -math.pi / 2, -3.0, 4.5),
         ('car_white', 'car', 4.9, 5.0, math.pi / 2, 5.0, -5.0),
+        ('bus_cream', 'car', -5.5, -6.45, 0.0, -5.5, 5.5),
+        ('car_blue', 'car', 1.5, -5.75, math.pi, 1.5, -1.5),
     ]
     for i, (col, kind, x, y, rot, v0, v1) in enumerate(veh):
         cm = bs.make_car_mb(color=col, kind=kind)
@@ -1013,8 +1030,8 @@ ERA_GRADE = {
     157:  dict(sun_e=5.8, sun_c=(1.0, 0.88, 0.74), bg=(0.022, 0.034, 0.041, 1.0), bg_s=0.60),
     397:  dict(sun_e=5.8, sun_c=(1.0, 0.88, 0.74), bg=(0.022, 0.034, 0.041, 1.0), bg_s=0.60),
     607:  dict(sun_e=6.1, sun_c=(1.0, 0.86, 0.68), bg=(0.024, 0.034, 0.042, 1.0), bg_s=0.62),
-    787:  dict(sun_e=6.1, sun_c=(1.0, 0.86, 0.68), bg=(0.024, 0.034, 0.042, 1.0), bg_s=0.62),
-    1027: dict(sun_e=4.2, sun_c=(1.0, 0.74, 0.55), bg=(0.034, 0.028, 0.052, 1.0), bg_s=0.58),
+    787:  dict(sun_e=6.1, sun_c=(0.92, 0.96, 1.05), bg=(0.026, 0.034, 0.046, 1.0), bg_s=0.62),
+    1027: dict(sun_e=4.2, sun_c=(1.0, 0.70, 0.50), bg=(0.040, 0.026, 0.060, 1.0), bg_s=0.58),
 }
 
 
