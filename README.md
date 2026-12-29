@@ -46,28 +46,30 @@ Blender 4.5 LTS（Eevee Next）＋ Python だけで、40秒・1080×1920・30fps
 
 ---
 
-## 第3弾：東京湾岸「海を陸に変えてきた東京」（2026-12-30・v1）
+## 第3弾：東京湾岸「海を陸に変えてきた東京」（2026-12-30・v2）
 
 同じパイプラインで制作した3本目のShorts。**`output/tokyo_shorts_1080x1920.mp4`**
-（40.000秒・1080×1920・30fps・H.264/AAC・-15.79 LUFS・14,126,664 bytes）。
+（40.000秒・1080×1920・30fps・H.264/AAC・-15.79 LUFS・14,212,062 bytes）。
 
 - テーマ：東京湾岸の埋め立て400年。現在の湾岸 → 1590年の日比谷入江 → 1655年永代浦の
   ごみ捨て場 → 江戸の新田開発 → 幕末砲台・明治〜高度成長の工業埋立 → 現在の湾岸、の6時代。
 - 台本はChatGPTレビュー（`docs/chatgpt_review_tokyo.md`、4.5/10「要修正」）を反映したv2.1。
   「23区の4割は海」「280年・3km南下」等の誤りを修正し「湾の水面の約2割」に。
   史実リサーチと訂正メモは `docs/tokyo_research.md`。
-- 3Dシーンは `scripts/build_tokyo.py`（新規）。湾岸の海岸線を時代ごとの関数で定義し、
-  各時代が独自の埋立地・浅瀬・泡線・建物を持つ「海→陸」タイムラプス風ジオラマ。
+- 3Dシーンは `scripts/build_tokyo.py`（新規）。**v2の目玉は海岸線モーフアニメーション**：
+  共有メッシュ3枚（Land/Shallows/Foam）の頂点Y座標をフレーム毎に更新し、
+  カット3〜5の途中で海岸線が実際に海側へ前進する（`coast_at(x, frame)` が
+  時代別 coast_fn を smoothstep 補間。各カット開始で時代の海岸線に一致）。
   城・五重塔・町家・田んぼ・海上砲台・工場・港湾クレーン・レインボーブリッジ・
   お台場の観覧車などをプロシージャル生成。Blenderシーンは `output/tokyo_diorama.blend`。
 - 音声・字幕・時代ヘッダー・タイトルカード・日比谷入江ラベルは `scripts/postprocess.py`
   を東京用に更新済み（カット境界は第2弾と同じ 0–5.2 / 5.2–13.2 / 13.2–20.2 / 20.2–26.2 /
   26.2–34.2 / 34.2–40.0）。
-- フレーム：`output/frames_tokyo/`（全1200フレーム）。
+- フレーム：`output/frames_tokyo_v2/`（全1200フレーム）。v1は `output/frames_tokyo/`。
 - プレビュー：`output/preview_tokyo_540p.mp4`。検証は `docs/validation_report.json` 系
-  チェックを `--video output/tokyo_shorts_1080x1920.mp4 --frames-dir output/frames_tokyo`
+  チェックを `--video output/tokyo_shorts_1080x1920.mp4 --frames-dir output/frames_tokyo_v2`
   で実行し全PASS。
-- SHA-256：`4ae3fdcf07abdae5b22b12fe48ff0fa913c3e642d88e44b99711feca55f339dc`
+- SHA-256：`61ca42a364ee2b6e67dd09da3ce2c045dc1cbfc999621025e78d54c7a8585606`
 
 以下は新宿駅動画（v3.2）の詳細です。
 

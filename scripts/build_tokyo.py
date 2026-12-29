@@ -199,6 +199,132 @@ def add_coast(era, coast, top='earth_top', side='earth_mid', instant=True, name=
 
 
 # ----------------------------------------------------------------------------
+# Morphing coastline: one shared land/shallows/foam mesh set whose coast-edge
+# vertices are re-positioned every frame from coast_at(x, frame). The coastline
+# matches each era's shape exactly at every cut start, then visibly advances
+# seaward during the second half of cuts 3-5 (reclamation in progress).
+# ----------------------------------------------------------------------------
+COAST_KEYS = [
+    (1,    COAST_PRESENT),
+    (156,  COAST_PRESENT),
+    (157,  COAST_EDO),
+    (430,  COAST_EDO),
+    (607,  COAST_LATE),
+    (640,  COAST_LATE),
+    (787,  COAST_SHOWA),
+    (850,  COAST_SHOWA),
+    (1027, COAST_PRESENT),
+    (1200, COAST_PRESENT),
+]
+MORPH_XS = [X0 + (X1 - X0) * i / NCOAST for i in range(NCOAST + 1)]
+MORPH_MESHES = []          # (mesh, base_co_flat, dyn) dyn = [(vert_index, sample_i, y_offset)]
+
+
+def coast_at(x, f):
+    """Coastline y at world x and frame f: piecewise hold + smooth morphs."""
+    f = max(1.0, min(1200.0, float(f)))
+    for i in range(len(COAST_KEYS) - 1):
+        f0, fn0 = COAST_KEYS[i]
+        f1, fn1 = COAST_KEYS[i + 1]
+        if f0 <= f < f1 or (i == len(COAST_KEYS) - 2 and f <= f1):
+            if fn0 is fn1:
+                return fn0(x)
+            t = (f - f0) / (f1 - f0)
+            s = t * t * (3.0 - 2.0 * t)
+            return fn0(x) * (1.0 - s) + fn1(x) * s
+    return COAST_KEYS[-1][1](x)
+
+
+def _morph_mesh(name, verts, faces, mats, mi, dyn):
+    me = bpy.data.meshes.new(name + '_mesh')
+    me.from_pydata(verts, [], faces)
+    for mname in mats:
+        me.materials.append(MATS[mname])
+    me.polygons.foreach_set('material_index', mi)
+    me.update()
+    base = []
+    for v in verts:
+        base.extend(v)
+    MORPH_MESHES.append((me, base, dyn))
+    return me
+
+
+def build_morph_coast():
+    """Builds the shared morphing coastline meshes in the 00_SHARED collection."""
+    col = bs.get_collection('00_SHARED')
+    n = NCOAST + 1
+    yc = [COAST_EDO(x) for x in MORPH_XS]   # placeholder; handler fixes per frame
+
+    # --- landmass: top strip + cliff face + end caps (mirrors landmass_mb) ---
+    verts = ([(x, yc[i], ZT) for i, x in enumerate(MORPH_XS)] +
+             [(x, YN, ZT) for x in MORPH_XS] +
+             [(x, yc[i], ZB) for i, x in enumerate(MORPH_XS)] +
+             [(x, YN, ZB) for x in MORPH_XS])
+    faces, mi = [], []
+    for i in range(NCOAST):
+        faces.append((i, i + 1, NCOAST + 1 + i + 1, NCOAST + 1 + i))
+        mi.append(0)
+    for i in range(NCOAST):
+        faces.append((i, i + 1, 2 * n + i + 1, 2 * n + i))
+        mi.append(1)
+    faces.append((0, n, 3 * n - 1, 2 * n))
+    mi.append(1)
+    faces.append((3 * n - 1, n - 1, 2 * n - 1, 4 * n - 1))
+    mi.append(1)
+    dyn = [(i, i, 0.0) for i in range(n)] + [(2 * n + i, i, 0.0) for i in range(n)]
+    me = _morph_mesh('TOKYO__Coast_Land', verts, faces, ['earth_top', 'earth_mid'], mi, dyn)
+    ob = bpy.data.objects.new('TOKYO__Coast_Land', me)
+    col.objects.link(ob)
+
+    # --- shallows band (width 2.6 at z=-0.545) ---
+    z = -0.545
+    verts = ([(x, yc[i], z) for i, x in enumerate(MORPH_XS)] +
+             [(x, yc[i] - 2.6, z) for i, x in enumerate(MORPH_XS)])
+    faces = [(i, i + 1, n + i + 1, n + i) for i in range(NCOAST)]
+    dyn = [(i, i, 0.0) for i in range(n)] + [(n + i, i, -2.6) for i in range(n)]
+    me = _morph_mesh('TOKYO__Coast_Shallows', verts, faces, ['water_shallow'], [0] * NCOAST, dyn)
+    ob = bpy.data.objects.new('TOKYO__Coast_Shallows', me)
+    col.objects.link(ob)
+
+    # --- foam line (width 0.5 at z=-0.528, near row pushed +0.10 inland) ---
+    z = -0.528
+    verts = ([(x, yc[i] + 0.10, z) for i, x in enumerate(MORPH_XS)] +
+             [(x, yc[i] - 0.5, z) for i, x in enumerate(MORPH_XS)])
+    faces = [(i, i + 1, n + i + 1, n + i) for i in range(NCOAST)]
+    dyn = [(i, i, 0.10) for i in range(n)] + [(n + i, i, -0.5) for i in range(n)]
+    me = _morph_mesh('TOKYO__Coast_Foam', verts, faces, ['foam'], [0] * NCOAST, dyn)
+    ob = bpy.data.objects.new('TOKYO__Coast_Foam', me)
+    col.objects.link(ob)
+
+
+def _update_morph_coast(scene, depsgraph=None):
+    f = scene.frame_current
+    yc = [coast_at(x, f) for x in MORPH_XS]
+    for me, base, dyn in MORPH_MESHES:
+        co = list(base)
+        for vi, i, off in dyn:
+            co[vi * 3 + 1] = yc[i] + off
+        me.vertices.foreach_set('co', co)
+        me.update()
+
+
+def _coast_handler_registered():
+    return any(getattr(h, '__name__', '') == '_update_morph_coast'
+               for h in bpy.app.handlers.frame_change_post)
+
+
+def urban_cap_mb(coast, z=ZT + 0.004):
+    """Thin urban-paved skin over the present-day landmass top."""
+    mb = MB()
+    pts = coast_samples(coast)
+    for i in range(NCOAST):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        mb.quad([(x0, y0, z), (x1, y1, z), (x1, YN, z), (x0, YN, z)], 'ground_urban')
+    return mb
+
+
+# ----------------------------------------------------------------------------
 # Shared prop factories
 # ----------------------------------------------------------------------------
 def make_person_mb(coat='coat_blue', scale=1.0):
@@ -426,7 +552,7 @@ def make_tree_tokyo_mb(leaf='leaf_dark', trunk_h=0.7, crown_r=0.4):
 def build_present_era(key, label, fs, fe):
     era = bs.Era(key, label, [(fs, fe)], cut_start_for_pops=fs)
     rng = random.Random(2024 + fs)
-    add_coast(era, COAST_PRESENT, top='ground_urban', side='earth_mid')
+    era.add('UrbanCap', urban_cap_mb(COAST_PRESENT), instant=True)
     era.add('Promenade', coast_road_mb(COAST_PRESENT, offset=1.0, width=1.2, mat='sidewalk_warm', z=0.030),
             instant=True)
     era.add('Esplanade', coast_road_mb(COAST_PRESENT, offset=2.8, width=2.0, mat='plaza', z=0.026),
@@ -513,7 +639,6 @@ def build_present_era(key, label, fs, fe):
 # Era: 1590 / 1655 Edo waterfront (mostly sea, castle + machiya on a thin coast)
 # ----------------------------------------------------------------------------
 def build_edo_base(era, rng, refuse=False):
-    add_coast(era, COAST_EDO, top='earth_top', side='earth_mid')
     era.add('Dirt_Road', coast_road_mb(COAST_EDO, offset=1.6, width=1.0, mat='road_dirt', z=0.026),
             instant=True)
 
@@ -558,16 +683,17 @@ def build_edo_base(era, rng, refuse=False):
         era.add(f'Pine_{i}', tmb, loc=(x, y, 0.02), instant=False,
                 birth=0.4 + i * 0.1, dur=0.5, style='uniform')
 
-    # fishing boats off the river mouth (east)
-    for i, (x, y, rot) in enumerate(((15.5, 5.6, 0.3), (19.5, 4.8, -0.5))):
+    # fishing boats off the river mouth (east); parked far enough seaward to
+    # stay afloat while the coastline advances to COAST_LATE during cut 3
+    for i, (x, y, rot) in enumerate(((16.5, 2.2, 0.3), (20.5, 1.7, -0.5))):
         bb = make_boat_mb('fish')
         era.add(f'Boat_{i}', bb, loc=(x, y, -0.42), rot_z=rot,
                 instant=False, birth=0.5 + i * 0.2, dur=0.7, style='uniform')
 
     if refuse:
         # 1655: designated refuse site at Eitaura -> garbage barges + first islets
-        for i, (x, y, rot) in enumerate(((11.0, 5.2, 0.2), (14.5, 4.4, -0.3),
-                                         (18.0, 5.6, 0.5), (21.5, 4.6, -0.2))):
+        for i, (x, y, rot) in enumerate(((11.5, 3.2, 0.2), (15.0, 2.3, -0.3),
+                                         (18.5, 1.9, 0.5), (22.0, 1.5, -0.2))):
             bb = make_boat_mb('barge')
             era.add(f'Barge_{i}', bb, loc=(x, y, -0.44), rot_z=rot,
                     instant=False, birth=0.35 + i * 0.18, dur=0.7, style='uniform')
@@ -604,7 +730,6 @@ def build_era_edolate():
     fs, fe = TOKYO_CUTS['EdoLate'][:2]
     era = bs.Era('EdoLate', '04_Edo_Fields', [(fs, fe)], cut_start_for_pops=fs)
     rng = random.Random(1780)
-    add_coast(era, COAST_LATE, top='earth_top', side='earth_mid')
     era.add('Dirt_Road', coast_road_mb(COAST_LATE, offset=1.4, width=1.0, mat='road_dirt', z=0.026),
             instant=True)
 
@@ -660,8 +785,8 @@ def build_era_edolate():
                                w=1.5, d=1.3, h=0.7, rh=0.45, farm=True, win_mat='window_dark')
         era.add(f'Farm_{i}', fmb, loc=(x, y, 0.02), rot_z=rng.uniform(-0.2, 0.2),
                 instant=False, birth=0.8 + i * 0.25, dur=0.55, style='uniform')
-    # a couple of boats on the remaining water
-    for i, (x, y, rot) in enumerate(((8.0, 2.2, 0.4), (15.0, 1.6, -0.4))):
+    # a couple of boats on the remaining water (kept seaward of COAST_SHOWA)
+    for i, (x, y, rot) in enumerate(((8.0, 1.8, 0.4), (15.0, 1.1, -0.4))):
         bb = make_boat_mb('fish')
         era.add(f'Boat_{i}', bb, loc=(x, y, -0.42), rot_z=rot, instant=False,
                 birth=0.6 + i * 0.2, dur=0.7, style='uniform')
@@ -676,7 +801,6 @@ def build_era_showa():
     fs, fe = TOKYO_CUTS['Showa'][:2]
     era = bs.Era('Showa', '05_Showa_Bay', [(fs, fe)], cut_start_for_pops=fs)
     rng = random.Random(1900)
-    add_coast(era, COAST_SHOWA, top='ground_urban', side='earth_mid')
     era.add('Waterfront_Road', coast_road_mb(COAST_SHOWA, offset=1.2, width=1.4, mat='road_asphalt', z=0.028),
             instant=True)
 
@@ -855,6 +979,9 @@ def build_all_tokyo(res=(1080, 1920), samples=12):
     bs.setup_world_and_lights()
     setup_era_grading()
     build_shared_tokyo()
+    build_morph_coast()
+    if not _coast_handler_registered():
+        bpy.app.handlers.frame_change_post.append(_update_morph_coast)
     eras = [build_present_era('PROLOGUE', '01_Present_Prologue', *CUT1),
             build_era_edo1590(), build_era_edo1655(), build_era_edolate(),
             build_era_showa(),

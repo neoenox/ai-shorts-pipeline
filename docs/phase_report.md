@@ -528,3 +528,30 @@
   江戸時代｜新田開発／幕末–昭和｜近代／PRESENT｜現在 湾岸の街）・タイトルカード
   「海を陸に変えてきた東京」・日比谷入江の模式ラベル（overlays/label_inlet.png）・
   フッター出典を国土交通省・東京都港湾局・環境省に更新。
+- Google AIレビュー（`docs/google_ai_review_tokyo.md`）：**6.2/10**。
+  最大指摘は「海岸線が実際に前進するアニメがなく、建物の差し替えだけで
+  『海が陸になった』実感が弱い」こと。
+
+### 東京湾岸動画 v2（2026-12-30）：海岸線モーフアニメーション
+- v1の全時代 `add_coast`（静的 landmass/shallows/foam）を撤去し、共有コレクションに
+  **モーフ海岸線メッシュ3枚**（Land/Shallows/Foam、計約220頂点）を新設。
+  頂点Y座標を `frame_change_post` ハンドラ `_update_morph_coast` で毎フレーム更新し、
+  `coast_at(x, frame)` が時代別 coast_fn の間を smoothstep 補間する。
+- タイムライン設計：各カット開始フレームで海岸線がその時代の形に一致
+  （157=EDO, 397=EDO, 607=LATE, 787=SHOWA, 1027=PRESENT）。
+  モーフはカット3途中（430–607: EDO→LATE）・カット4途中（640–787: LATE→SHOWA）・
+  カット5途中（850–1027: SHOWA→PRESENT）の3回、各約5–6秒。
+  「まず土地が海に向かって伸び、次の時代の建物が載る」構成。
+- 付随修正：干上がる船・はしけを海側へ再配置（江戸漁船・1655はしけ・江戸後期の船）、
+  Present の地表色維持用に `urban_cap_mb`（ground_urban の薄板）を両 Present Era に追加。
+- 検証：`coast_at` と頂点座標の一致を Blender 内で数値確認（F80=-0.3 → F300=11.1 →
+  F606=9.4 → F786=3.75 → F1026=-0.3 @x=0）。
+- レンダリング：全1200フレーム（`output/frames_tokyo_v2/`、3並列・約56分）。
+- `output/tokyo_shorts_1080x1920.mp4`（14,212,062 bytes / -15.79 LUFS /
+  true peak -4.43 dBTP）、`preview_tokyo_540p.mp4`。
+- SHA-256：`61ca42a364ee2b6e67dd09da3ce2c045dc1cbfc999621025e78d54c7a8585606`
+- `validate_output.py --video output/tokyo_shorts_1080x1920.mp4
+  --frames-dir output/frames_tokyo_v2`：**PASS（全チェック）**。
+- 注意：モーフは `frame_change_post` ハンドラ駆動のため .blend を単体で開いて
+  アニメーションレンダリングするとハンドラが無く海岸線がビルド時形状のままになる
+  （スクリプトからのビルド＋レンダーでは正常）。
