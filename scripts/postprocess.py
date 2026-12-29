@@ -501,7 +501,7 @@ def make_ui(cut_no):
     elif cut_no == 3:
         draw_brand(img, 3)
         draw_era_header(img, '1950s–60s ｜ 高度成長期', '電気街・秋葉原', '家電の普及とともに\n全国から客が集まる街へ',
-                        'ラジオ・家電ブーム', era_size=82,
+                        '', era_size=82,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 3)
     elif cut_no == 4:
@@ -513,7 +513,7 @@ def make_ui(cut_no):
     elif cut_no == 5:
         draw_brand(img, 5)
         draw_era_header(img, '1990s ｜ 転換期', 'パソコンの街へ', '郊外の量販店に押されるなか\nパソコン専門店にマニアが集まる',
-                        'PC売上が家電を上回る（概略）', era_size=76, era_is_japanese=True, sub_size=31)
+                        '', era_size=76, era_is_japanese=True, sub_size=31)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)

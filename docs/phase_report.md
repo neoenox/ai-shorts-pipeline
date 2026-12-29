@@ -478,3 +478,21 @@
   見え、開始フレームと一致しないと指摘——ポーズ値は一致済みだが、補間途中のフレームや
   コンテンツ差が知覚差になっている可能性）。残指摘：ループの物理一致＋トランジション、
   ガード下への寄りカメラ/リムライト、1970s-80sの屋上看板強化、上部3層テキストの整理。
+
+### 秋葉原動画 v3.3（2026-12-30）：v3.2レビュー反映・5回目の改修（ユーザー許可の最終ラウンド）
+- `scripts/build_akihabara.py` 改修＋全1200フレーム再レンダリング（`output/frames_akiba_v6/`）：
+  1. **ループの知覚化**：cut6のカメラが t=0.82 で cut1 開始ポーズに到達し、t=1.00 まで
+     同一キーをホールド（重複キーフレーム）。終盤18%で画角が固定され、
+     「同じ場所・違う時代」のループが知覚しやすくなるようにした。
+  2. **ガード下への寄り**：cut2 に t=0.70 の接近キーフレーム
+     `(0.70, 10.0, 14.0, 16.0, 2.3, -0.6, 1.3, 2.5, -1.2, 1.1, 0.40)` を追加。
+     露店群へカメラが寄り、高架下の密集感を強調。
+  3. **1980s屋上看板の強化**：`roof80` の `make_roofband_mb` 看板を6基に増量
+     （z≈2.62–4.35、sign_teal/awning_red/sign_red）。遠景rowは π 回転で街側を向く。
+- `scripts/postprocess.py`：cut3/cut5 の `draw_era_header` の fact 引数を `''` に変更し、
+  上部の文字層を3層→2層に削減（見出しのみに）。
+- シーン：608 objects / 270 meshes / 180 materials / ~65.7k tris（`output/akihabara_diorama.blend`）。
+- `output/akihabara_shorts_1080x1920.mp4` 再合成（28,026,294 bytes / -15.27 LUFS）、
+  `preview_akiba_540p.mp4` 更新。
+- SHA-256：`86a821a1a988746af1706bc97b29f85cb85ddbb9223fc0e644fe64b532a60dc1`
+- `validate_output.py --video ... --frames-dir output/frames_akiba_v6`：**PASS（全チェック）**。

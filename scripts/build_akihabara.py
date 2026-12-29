@@ -716,11 +716,17 @@ def build_era_1980():
                                lit_frac=0.12, base_mat='concrete_dark')
         era.add(f'BigStore_{i}', mbk, loc=big_locs[i], instant=False,
                 birth=0.2 + i * 0.15, dur=0.55, style='uniform')
-    # rooftop sign bands on the two tallest department stores (era marker)
-    for i, (x, z, col) in enumerate(((-6.7, 2.62, 'sign_teal'), (-2.2, 2.92, 'awning_red'))):
-        era.add(f'RoofBand_{i}', make_roofband_mb(w=1.05, color=col),
-                loc=(x, -5.32, 0.048 + z), instant=False,
-                birth=0.7 + i * 0.2, dur=0.45, style='uniform')
+    # rooftop sign bands on the tall buildings (era marker, bigger for readability)
+    roof80 = [((-6.7, -5.32, 2.62, 'sign_teal', 0.0), 1.35),
+              ((-2.2, -5.32, 2.92, 'awning_red', 0.0), 1.35),
+              ((7.6, -5.30, 3.60, 'sign_red', 0.0), 1.15),
+              ((-5.4, -7.05, 4.35, 'sign_teal', math.pi), 1.15),
+              ((7.4, -7.05, 3.60, 'awning_red', math.pi), 1.15),
+              ((-4.4, 6.74, 4.35, 'sign_red', 0.0), 1.15)]
+    for i, ((x, y, z, col, flip), w) in enumerate(roof80):
+        era.add(f'RoofBand_{i}', make_roofband_mb(w=w, color=col),
+                loc=(x, y, 0.048 + z), rot_z=flip,
+                instant=False, birth=0.6 + i * 0.15, dur=0.45, style='uniform')
     # appliance displays on the sidewalk in front of the big stores
     app_meshes = [bs.mb_to_mesh(make_appliance_display_mb(kind=k), f'VAR_app_{k}') for k in range(3)]
     for i, (x, y) in enumerate(((-6.3, -5.7), (-5.0, -5.5), (-3.7, -5.8), (-2.4, -5.6),
@@ -993,10 +999,11 @@ CUT_POSES_AKIBA = {
         (0.00, 20.0, 40.0, 62.0, 0.6, -0.6, 1.0, 0.9, -0.7, 0.8, 0.60),
         (1.00, 15.0, 33.0, 42.0, 0.9, -0.9, 0.8, 1.3, -0.9, 0.7, 0.50),
     ], 'smooth'),
-    # 1949 market: low street-level push through the stall columns
+    # 1949 market: low street-level push, then a closer peek under the deck
     'cut2': ((157, 396), [
         (0.00, 6.0, 16.0, 30.0, 2.6, -0.5, 0.5, 2.5, -1.5, 0.5, 0.44),
-        (0.55, 14.0, 20.0, 25.0, 2.4, -2.0, 0.5, 2.5, -3.0, 0.5, 0.40),
+        (0.45, 14.0, 20.0, 25.0, 2.4, -2.0, 0.5, 2.5, -3.0, 0.5, 0.40),
+        (0.70, 10.0, 14.0, 16.0, 2.3, -0.6, 1.3, 2.5, -1.2, 1.1, 0.40),
         (1.00, 22.0, 24.0, 28.0, 1.8, -1.0, 0.7, 2.4, -2.5, 0.6, 0.44),
     ], 'smooth'),
     # 1960s denki-gai: lateral track along the main street (west->east swing)
@@ -1015,10 +1022,12 @@ CUT_POSES_AKIBA = {
         (0.50, 14.0, 28.0, 33.0, 1.8, -4.5, 1.1, 2.0, -5.0, 1.0, 0.50),
         (1.00, 18.0, 24.0, 28.0, 2.2, -5.0, 1.0, 2.5, -5.5, 0.9, 0.46),
     ], 'smooth'),
-    # modern: neon street push then crane up/back; end pose matches cut1 for a loop
+    # modern: neon street push then crane up; lands on the cut1 pose by t=0.82
+    # and holds ~0.9s so the loop match is actually visible
     'cut6': ((1027, 1200), [
         (0.00, 12.0, 26.0, 30.0, 1.5, -4.0, 1.6, 2.0, -4.5, 1.4, 0.48),
         (0.45, 16.0, 40.0, 44.0, 0.8, -2.0, 2.4, 0.5, -2.5, 2.0, 0.56),
+        (0.82, 20.0, 40.0, 62.0, 0.6, -0.6, 1.0, 0.9, -0.7, 0.8, 0.60),
         (1.00, 20.0, 40.0, 62.0, 0.6, -0.6, 1.0, 0.9, -0.7, 0.8, 0.60),
     ], 'smooth'),
 }
