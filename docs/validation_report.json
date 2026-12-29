@@ -1,5 +1,5 @@
 {
-  "video": "output\\akihabara_shorts_1080x1920.mp4",
+  "video": "output\\tokyo_shorts_1080x1920.mp4",
   "checks": {
     "deliverables_exist": {
       "ok": true,
@@ -53,8 +53,8 @@
     "srt_entries_match": {
       "ok": true,
       "detail": {
-        "srt_entries": 15,
-        "expected": 15
+        "srt_entries": 14,
+        "expected": 14
       }
     },
     "srt_matches_overlay_timing": {
@@ -74,17 +74,17 @@
             "expected_start": 0.12,
             "detected_start": 0.11,
             "start_err": -0.01,
-            "expected_end": 2.116,
-            "detected_end": 2.126,
-            "end_err": 0.01
+            "expected_end": 1.196,
+            "detected_end": 1.205,
+            "end_err": 0.009
           },
           {
             "id": "c1b",
-            "expected_start": 2.196,
-            "detected_start": 2.186,
-            "start_err": -0.01,
-            "expected_end": 4.066,
-            "detected_end": 4.076,
+            "expected_start": 1.336,
+            "detected_start": 1.327,
+            "start_err": -0.009,
+            "expected_end": 2.778,
+            "detected_end": 2.788,
             "end_err": 0.01
           },
           {
@@ -92,26 +92,26 @@
             "expected_start": 5.38,
             "detected_start": 5.37,
             "start_err": -0.01,
-            "expected_end": 7.183,
-            "detected_end": 7.193,
+            "expected_end": 7.417,
+            "detected_end": 7.427,
             "end_err": 0.01
           },
           {
             "id": "c2b",
-            "expected_start": 7.323,
-            "detected_start": 7.313,
+            "expected_start": 7.557,
+            "detected_start": 7.547,
             "start_err": -0.01,
-            "expected_end": 8.846,
-            "detected_end": 8.856,
+            "expected_end": 8.761,
+            "detected_end": 8.771,
             "end_err": 0.01
           },
           {
             "id": "c2c",
-            "expected_start": 8.986,
-            "detected_start": 8.976,
+            "expected_start": 8.901,
+            "detected_start": 8.891,
             "start_err": -0.01,
-            "expected_end": 11.221,
-            "detected_end": 11.231,
+            "expected_end": 11.024,
+            "detected_end": 11.034,
             "end_err": 0.01
           },
           {
@@ -119,26 +119,17 @@
             "expected_start": 13.4,
             "detected_start": 13.39,
             "start_err": -0.01,
-            "expected_end": 15.004,
-            "detected_end": 15.014,
+            "expected_end": 16.202,
+            "detected_end": 16.212,
             "end_err": 0.01
           },
           {
             "id": "c3b",
-            "expected_start": 15.144,
-            "detected_start": 15.134,
+            "expected_start": 16.342,
+            "detected_start": 16.332,
             "start_err": -0.01,
-            "expected_end": 16.132,
-            "detected_end": 16.142,
-            "end_err": 0.01
-          },
-          {
-            "id": "c3c",
-            "expected_start": 16.272,
-            "detected_start": 16.262,
-            "start_err": -0.01,
-            "expected_end": 18.168,
-            "detected_end": 18.178,
+            "expected_end": 18.715,
+            "detected_end": 18.725,
             "end_err": 0.01
           },
           {
@@ -146,44 +137,44 @@
             "expected_start": 20.4,
             "detected_start": 20.39,
             "start_err": -0.01,
-            "expected_end": 22.724,
-            "detected_end": 22.734,
+            "expected_end": 22.196,
+            "detected_end": 22.206,
             "end_err": 0.01
           },
           {
             "id": "c4b",
-            "expected_start": 22.864,
-            "detected_start": 22.854,
+            "expected_start": 22.336,
+            "detected_start": 22.326,
             "start_err": -0.01,
-            "expected_end": 24.579,
-            "detected_end": 24.589,
+            "expected_end": 23.591,
+            "detected_end": 23.601,
             "end_err": 0.01
           },
           {
             "id": "c5a",
             "expected_start": 26.4,
-            "detected_start": 26.39,
-            "start_err": -0.01,
-            "expected_end": 28.107,
-            "detected_end": 28.117,
+            "detected_start": 26.393,
+            "start_err": -0.007,
+            "expected_end": 28.7,
+            "detected_end": 28.71,
             "end_err": 0.01
           },
           {
             "id": "c5b",
-            "expected_start": 28.247,
-            "detected_start": 28.237,
+            "expected_start": 28.84,
+            "detected_start": 28.83,
             "start_err": -0.01,
-            "expected_end": 29.785,
-            "detected_end": 29.795,
+            "expected_end": 30.773,
+            "detected_end": 30.783,
             "end_err": 0.01
           },
           {
             "id": "c5c",
-            "expected_start": 29.925,
-            "detected_start": 29.915,
+            "expected_start": 30.913,
+            "detected_start": 30.903,
             "start_err": -0.01,
-            "expected_end": 31.82,
-            "detected_end": 31.83,
+            "expected_end": 32.587,
+            "detected_end": 32.597,
             "end_err": 0.01
           },
           {
@@ -191,17 +182,17 @@
             "expected_start": 34.34,
             "detected_start": 34.33,
             "start_err": -0.01,
-            "expected_end": 36.412,
-            "detected_end": 36.422,
+            "expected_end": 36.79,
+            "detected_end": 36.8,
             "end_err": 0.01
           },
           {
             "id": "c6b",
-            "expected_start": 36.552,
-            "detected_start": 36.542,
+            "expected_start": 36.93,
+            "detected_start": 36.92,
             "start_err": -0.01,
-            "expected_end": 38.642,
-            "detected_end": 38.652,
+            "expected_end": 39.614,
+            "detected_end": 39.624,
             "end_err": 0.01
           }
         ]
@@ -213,8 +204,8 @@
         {
           "cut": "cut1",
           "narration_start": 0.12,
-          "narration_end": 4.066,
-          "total": 3.946,
+          "narration_end": 2.778,
+          "total": 2.658,
           "lead": 0.12,
           "slot": [
             0.0,
@@ -224,8 +215,8 @@
         {
           "cut": "cut2",
           "narration_start": 5.38,
-          "narration_end": 11.221,
-          "total": 5.841,
+          "narration_end": 11.024,
+          "total": 5.644,
           "lead": 0.18,
           "slot": [
             5.2,
@@ -235,8 +226,8 @@
         {
           "cut": "cut3",
           "narration_start": 13.4,
-          "narration_end": 18.168,
-          "total": 4.768,
+          "narration_end": 18.715,
+          "total": 5.315,
           "lead": 0.2,
           "slot": [
             13.2,
@@ -246,8 +237,8 @@
         {
           "cut": "cut4",
           "narration_start": 20.4,
-          "narration_end": 24.579,
-          "total": 4.179,
+          "narration_end": 23.591,
+          "total": 3.191,
           "lead": 0.2,
           "slot": [
             20.2,
@@ -257,8 +248,8 @@
         {
           "cut": "cut5",
           "narration_start": 26.4,
-          "narration_end": 31.82,
-          "total": 5.42,
+          "narration_end": 32.587,
+          "total": 6.187,
           "lead": 0.2,
           "slot": [
             26.2,
@@ -268,8 +259,8 @@
         {
           "cut": "cut6",
           "narration_start": 34.34,
-          "narration_end": 38.642,
-          "total": 4.302,
+          "narration_end": 39.614,
+          "total": 5.274,
           "lead": 0.14,
           "slot": [
             34.2,
@@ -280,12 +271,12 @@
     },
     "loudness_reasonable": {
       "ok": true,
-      "detail": "I=-15.27 LUFS, TP=-3.88 dBTP"
+      "detail": "I=-15.79 LUFS, TP=-4.43 dBTP"
     },
     "sampled_frames_not_black": {
       "ok": true,
       "detail": {
-        "min_mean_luminance": 0.245
+        "min_mean_luminance": 0.301
       }
     },
     "final_contact_sheet_created": {
@@ -297,8 +288,8 @@
   "warnings": [],
   "media": {
     "duration": 40.0,
-    "size_bytes": 28026294,
-    "bit_rate": 5605258,
+    "size_bytes": 14126664,
+    "bit_rate": 2825332,
     "video": {
       "codec_name": "h264",
       "width": 1080,
@@ -313,12 +304,12 @@
       "codec_name": "aac",
       "sample_rate": "48000",
       "channels": 2,
-      "bit_rate": "192196"
+      "bit_rate": "192253"
     },
     "loudness": {
-      "integrated_lufs": -15.27,
-      "true_peak_dbtp": -3.88,
-      "lra": 4.3
+      "integrated_lufs": -15.79,
+      "true_peak_dbtp": -4.43,
+      "lra": 5.0
     }
   },
   "status": "PASS"

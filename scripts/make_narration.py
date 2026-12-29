@@ -13,37 +13,36 @@ import argparse, asyncio, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio', 'pieces')
 
-# (cut_id, slot_start, slot_end, [(piece_id, text, edge_rate_percent), ...], gap_seconds, lead_seconds)
-# Akihabara v2.1 (ChatGPT v2 applied + length-tuned): 1945 ruins -> 1949-50 market
-# -> 1950-60s denki-gai -> 1970-80s appliance/AV -> 1990s PC -> otaku town.
+# Tokyo v2 (ChatGPT review applied): present-day Tokyo waterfront -> 1590 Ieyasu
+# fills Hibiya inlet -> 1655 Eitai garbage ground -> shinden development ->
+# late-Edo batteries + Meiji/Showa reclamation -> present-day totals.
 # Cut boundaries (s): 0-5.2 / 5.2-13.2 / 13.2-20.2 / 20.2-26.2 / 26.2-34.2 / 34.2-40.0
 CUTS = [
     ('cut1', 0.0, 5.2, [
-        ('c1a', 'オタクの聖地、秋葉原。', 0),
-        ('c1b', '80年前は、焼け野原でした。', 40),
-    ], 0.08, 0.12),
+        ('c1a', '今の東京湾岸。', 40),
+        ('c1b', 'ここは、かつて海でした。', 30),
+    ], 0.14, 0.12),
     ('cut2', 5.2, 13.2, [
-        ('c2a', '神田に集まった露天商。', 0),
-        ('c2b', 'ラジオ部品を売る店が増え、', 30),
-        ('c2c', '露店の撤廃令で、ガード下へ移転。', 30),
+        ('c2a', '1590年、家康が江戸に入府。', 60),
+        ('c2b', '城下町を広げるため、', 40),
+        ('c2c', '堀と山の土で、日比谷入江を埋め立てました。', 60),
     ], 0.14, 0.18),
     ('cut3', 13.2, 20.2, [
-        ('c3a', 'ガード下に部品の店が並び、', 30),
-        ('c3b', '家電も普及。', 0),
-        ('c3c', '全国から客が集まる電気街へ。', 30),
+        ('c3a', '1655年、幕府は永代浦をごみ捨て場に指定。', 60),
+        ('c3b', 'ごみや火事の残土は、土地の造成に使われました。', 60),
     ], 0.14, 0.20),
     ('cut4', 20.2, 26.2, [
-        ('c4a', '家電に加え、オーディオやビデオも人気に。', 30),
-        ('c4b', '日本を代表する家電の街に。', 30),
+        ('c4a', '江戸の東では新田開発が進み、', 40),
+        ('c4b', '海は農地へ変わりました。', 40),
     ], 0.14, 0.20),
     ('cut5', 26.2, 34.2, [
-        ('c5a', '郊外の量販店に押されるなか、', 30),
-        ('c5b', 'パソコンが新たな主役に。', 20),
-        ('c5c', '専門店にはマニアが集まりました。', 30),
+        ('c5a', '黒船来航で、品川沖に砲台築造。', 50),
+        ('c5b', '明治以降は港や工場へ拡大。', 50),
+        ('c5c', '高度成長で、さらに加速。', 40),
     ], 0.14, 0.20),
     ('cut6', 34.2, 40.0, [
-        ('c6a', 'やがてアニメやゲームの店も増加。', 20),
-        ('c6b', '世界に知られるオタク文化の聖地へ。', 30),
+        ('c6a', '東京湾の埋立地は累計約250平方キロ。', 70),
+        ('c6b', '湾の水面の約2割。海岸線は人が変えてきた。', 70),
     ], 0.14, 0.14),
 ]
 

@@ -496,3 +496,35 @@
   `preview_akiba_540p.mp4` 更新。
 - SHA-256：`86a821a1a988746af1706bc97b29f85cb85ddbb9223fc0e644fe64b532a60dc1`
 - `validate_output.py --video ... --frames-dir output/frames_akiba_v6`：**PASS（全チェック）**。
+
+### 東京湾岸動画 v1（2026-12-30）：新規プロジェクト「海を陸に変えてきた東京」
+- 史実リサーチ：`docs/tokyo_research.md`（出典：国土交通省・東京都港湾局・環境省資料等）。
+- 台本：ChatGPTレビュー（`docs/chatgpt_review_tokyo.md`、4.5/10「要修正」）を反映したv2→v2.1。
+  「23区の4割は海」（分子分母不一致）、「280年・3km南下・20km²」（出典の年代矛盾）、
+  お台場砲台の時代誤り（実際は幕末1853–54）、「ごみが島になった」の短絡表現を修正。
+  正しい比較は「東京湾の埋立地累計約250km²＝湾の水面の約2割」。
+- ナレーション：Edge TTS（`scripts/make_narration.py` の CUTS を東京v2.1に書き換え、
+  rate +40〜+70%で各カット枠に収めた。cut5 8.0s/7.62s・cut6 6.5s/5.5sは枠を僅かに超過するが
+  postprocessのlead/gap調整で全カット枠内に収まることを確認）。
+- 3D：`scripts/build_tokyo.py` 新規作成。`build_shorts.py` の素材・Era・カメラ・
+  レンダリング基盤を再利用。湾岸シーンは x[-26,26]・海が -y 側、各時代が
+  coast_fn(x) で海岸線を定義（COAST_EDO≈y8-13 → COAST_LATE東側前進 →
+  COAST_SHOWA≈y1-6 → COAST_PRESENT≈y-1..3）。共有ステージは大判ウォールナット台＋
+  深水面1枚。各時代は landmass（天面＋崖面メッシュ）・浅瀬帯・泡線・道路・
+  時代別小物を持つ。城・五重塔・町家・新田区画・海上砲台・工場・煙突・
+  クレーン・フェリー・レインボーブリッジ・観覧車をプロシージャル生成。
+  cut1とcut6は同一「現在」シーン（PROLOGUE/PRESENTの2 Era）でループ設計、
+  cut6は t=0.82 で cut1 開始ポーズに到達してホールド。
+- シーン：226 objects / 199 meshes / ~42.0k tris（`output/tokyo_diorama.blend`）。
+- カメラ：東京湾の広がりに合わせて dist 40–82・el 25–50 に再設定。
+  江戸期は海が大部分を占める構図（低い el・target を岸寄り）に調整。
+- レンダリング：全1200フレーム（`output/frames_tokyo/`、約65分、~3.3s/frame）。
+- `output/tokyo_shorts_1080x1920.mp4`（14,126,664 bytes / -15.79 LUFS /
+  true peak -4.43 dBTP）、`preview_tokyo_540p.mp4`。
+- SHA-256：`4ae3fdcf07abdae5b22b12fe48ff0fa913c3e642d88e44b99711feca55f339dc`
+- `validate_output.py --video output/tokyo_shorts_1080x1920.mp4
+  --frames-dir output/frames_tokyo`：**PASS（全チェック）**。
+- postprocess：カット境界・字幕13件・時代ヘッダー（1590｜江戸幕府／1655｜深川永代浦／
+  江戸時代｜新田開発／幕末–昭和｜近代／PRESENT｜現在 湾岸の街）・タイトルカード
+  「海を陸に変えてきた東京」・日比谷入江の模式ラベル（overlays/label_inlet.png）・
+  フッター出典を国土交通省・東京都港湾局・環境省に更新。

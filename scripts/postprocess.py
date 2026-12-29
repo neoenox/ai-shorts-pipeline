@@ -46,21 +46,20 @@ CUT_INFO = {
 }
 
 CAPTIONS = {
-    'c1a': 'オタクの聖地、秋葉原。',
-    'c1b': '80年前は、焼け野原でした。',
-    'c2a': '神田に集まった露天商。',
-    'c2b': 'ラジオ部品を売る店が増え、',
-    'c2c': '露店の撤廃令で、ガード下へ移転。',
-    'c3a': 'ガード下に部品の店が並び、',
-    'c3b': '家電も普及。',
-    'c3c': '全国から客が集まる電気街へ。',
-    'c4a': '家電に加え、オーディオや\nビデオも人気に。',
-    'c4b': '日本を代表する家電の街に。',
-    'c5a': '郊外の量販店に押されるなか、',
-    'c5b': 'パソコンが新たな主役に。',
-    'c5c': '専門店にはマニアが集まりました。',
-    'c6a': 'やがてアニメやゲームの店も増加。',
-    'c6b': '世界に知られるオタク文化の\n聖地へ。',
+    'c1a': '今の東京湾岸。',
+    'c1b': 'ここは、かつて海でした。',
+    'c2a': '1590年、家康が江戸に入府。',
+    'c2b': '城下町を広げるため、',
+    'c2c': '堀と山の土で、\n日比谷入江を埋め立てました。',
+    'c3a': '1655年、幕府は永代浦を\nごみ捨て場に指定。',
+    'c3b': 'ごみや火事の残土は、\n土地の造成に使われました。',
+    'c4a': '江戸の東では新田開発が進み、',
+    'c4b': '海は農地へ変わりました。',
+    'c5a': '黒船来航で、品川沖に砲台築造。',
+    'c5b': '明治以降は港や工場へ拡大。',
+    'c5c': '高度成長で、さらに加速。',
+    'c6a': '東京湾の埋立地は\n累計約250平方キロ。',
+    'c6b': '湾の水面の約2割。\n海岸線は人が変えてきた。',
 }
 
 # Colours (RGBA)
@@ -387,7 +386,7 @@ def draw_brand(img, cut_no):
     """Top-left series mark. Cut 1 deliberately hides the place name."""
     d = ImageDraw.Draw(img)
     d.rectangle((64, 60, 108, 66), fill=GOLD)
-    label = 'ある街の80年' if cut_no == 1 else '秋葉原の変貌'
+    label = '湾岸の400年' if cut_no == 1 else '東京湾岸の変貌'
     draw_text(img, (122, 44), label, get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 160))
     if cut_no == 1:
         draw_text(img, (1016, 46), 'PROLOGUE', get_font('sans', 24, 'Bold'), GOLD, anchor='ra',
@@ -400,7 +399,7 @@ def draw_footer(img, cut_no):
         return
     txt = '※ 模型・配置・配色は模式表現です。史実は資料に基づきます。'
     if cut_no == 6:
-        txt = '※ 模型・配置・配色は模式表現です。史実：東京都・秋葉原電気街振興会 ほか公開資料'
+        txt = '※ 模型・配置・配色は模式表現です。史実：国土交通省・東京都港湾局・環境省 ほか公開資料'
         draw_text(img, (W // 2, 1806), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
@@ -464,7 +463,7 @@ def overlay_cut2_legend(img):
 
 
 def make_title_card():
-    """Cut 1 (0.0-5.2 s): prologue over the 1945 ruins. Place name stays hidden."""
+    """Cut 1 (0.0-5.2 s): prologue over the present-day Tokyo waterfront."""
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     add_scrims(img, top_h=700, top_alpha=215, bottom_start=1230, bottom_alpha=238)
     draw_brand(img, 1)
@@ -473,15 +472,15 @@ def make_title_card():
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
-    title = '焼け野原から\nオタクの聖地へ'
+    title = '海を陸に変えてきた\n東京'
     draw_text(img, (78, 208), title, get_font('serif', 80, 'Bold'), IVORY, spacing=16, line_spacing=4,
               shadow=(0, 6, 12, 200))
     d.rectangle((84, 484, 300, 487), fill=GOLD)
-    draw_text(img, (84, 504), '始まりは、終戦直後の焼け野原だった。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
+    draw_text(img, (84, 504), '400年前、東京湾岸は海だった。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
               shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 560), 'FROM ASHES TO OTAKU MECCA', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 560), 'FROM SEA TO CITY', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 606), '電気街が、なぜ『聖地』になったのか？', get_font('sans', 24, 'Bold'), GOLD_SOFT,
+    draw_text(img, (84, 606), 'なぜ、海は街になったのか？', get_font('sans', 24, 'Bold'), GOLD_SOFT,
               shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
@@ -494,40 +493,40 @@ def make_ui(cut_no):
     add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '1949–1950 ｜ 戦後', 'ガード下の露店街', 'ラジオ部品を売る店が増え、\n露店の撤廃令で高架下へ移転',
-                        '1949 露店撤廃令 → 1950年ごろ移転', era_size=84,
+        draw_era_header(img, '1590 ｜ 江戸幕府', '日比谷入江の埋め立て', '城下町を広げるため\n堀の土と山の土で海を埋める',
+                        '1603年 日本橋方面が造成', era_size=84,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
-        draw_era_header(img, '1950s–60s ｜ 高度成長期', '電気街・秋葉原', '家電の普及とともに\n全国から客が集まる街へ',
-                        '', era_size=82,
+        draw_era_header(img, '1655 ｜ 江戸中期', '深川永代浦', 'ごみ捨て場に指定された\n湿地が、のちに造成地へ',
+                        '', era_size=86,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '1970s–80s ｜ 家電の街', '量販店の時代', 'オーディオ・ビデオも人気に\n日本を代表する家電の街へ',
+        draw_era_header(img, '江戸時代 ｜ 新田開発', '海が農地へ', '隅田川河口の東で\n干拓と新田が進む',
                         '街並みは模式模型', era_size=80,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '1990s ｜ 転換期', 'パソコンの街へ', '郊外の量販店に押されるなか\nパソコン専門店にマニアが集まる',
+        draw_era_header(img, '幕末–昭和 ｜ 近代', '砲台から工場へ', '品川沖に砲台築造\n港・工場・高度成長で拡大',
                         '', era_size=76, era_is_japanese=True, sub_size=31)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
         draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), 'オタク文化の聖地', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (1016, 56), 'AKIHABARA TODAY', get_font('sans', 26, 'Bold'), GOLD_SOFT,
+        draw_text(img, (x, y + 32), '湾岸の街', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (1016, 56), 'TOKYO BAY', get_font('sans', 26, 'Bold'), GOLD_SOFT,
                   anchor='ra', shadow=(0, 3, 6, 170))
         sy = y + 32 + int(92 * 1.30) + 8
-        draw_text(img, (x, sy), 'アニメ・ゲームの店が増え、世界へ', get_font('serif', 34, 'SemiBold'), IVORY,
+        draw_text(img, (x, sy), '港・住宅・公園が広がる埋立地は累計約250km²', get_font('serif', 32, 'SemiBold'), IVORY,
                   shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 56), '看板・人波は模式表現です', get_font('sans', 24, 'Medium'), MUTED,
+        draw_text(img, (x, sy + 54), '湾の水面の約2割に相当', get_font('sans', 24, 'Medium'), MUTED,
                   shadow=(0, 3, 6, 170))
-        draw_text(img, (x, sy + 100), 'あなたは秋葉原に行ったことがありますか？',
+        draw_text(img, (x, sy + 100), 'あなたの街の下は、海だった？',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
         draw_footer(img, 6)
     return img
@@ -555,16 +554,16 @@ def draw_caption(img, text, special=False):
                   stroke_fill=(7, 12, 16, 225), shadow=(0, 5, 9, 210))
 
 
-def make_guard_label():
+def make_inlet_label():
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    box = (58, 1080, 462, 1198)
+    box = (58, 1080, 520, 1198)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
     d.rectangle((82, 1100, 100, 1103), fill=GOLD)
-    draw_text(img, (82, 1108), 'ガード下の露店（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1154), '1949年 露店撤廃令で高架下へ移転', get_font('sans', 22, 'Medium'), IVORY_SOFT,
+    draw_text(img, (82, 1108), '日比谷入江の埋め立て（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1154), '堀の土と山の土で、海を埋めて街を造成', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
-    # leader line toward the guard-shita shops
+    # leader line toward the inlet being filled
     d.line((104, 1198, 240, 1244), fill=(218, 181, 112, 230), width=3)
     d.ellipse((234, 1238, 248, 1252), outline=(218, 181, 112, 245), width=3)
     return img
@@ -579,7 +578,7 @@ def build_overlays():
         img.save(p)
         uis[f'cut{cno}'] = p
     title = make_title_card(); title.save(OVER / 'ui_cut1_title.png')
-    ug = make_guard_label(); ug.save(OVER / 'label_guard.png')
+    ug = make_inlet_label(); ug.save(OVER / 'label_inlet.png')
     # captions: rendered later from timing json (needs audio stage)
     timing = json.loads((AUDIO / 'narration_timing.json').read_text(encoding='utf-8'))
     for c in timing['captions']:
@@ -630,8 +629,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
     add_overlay(OVER / 'ui_cut4.png', 20.2, 26.2, 'v4')
     add_overlay(OVER / 'ui_cut5.png', 26.2, 34.2, 'v5')
     add_overlay(OVER / 'ui_cut6.png', 34.2, 40.0, 'v6')
-    # guard-shita label: shown during the market-era cut, once the stalls are visible
-    add_overlay(OVER / 'label_guard.png', 8.20, 13.0, 'v7', enable_expr="between(t,8.20,12.999)")
+    # inlet label: shown during the Edo reclamation cut, once filling is visible
+    add_overlay(OVER / 'label_inlet.png', 8.20, 13.0, 'v7', enable_expr="between(t,8.20,12.999)")
     # subtitles, exactly on narration windows
     for c in timing['captions']:
         add_overlay(OVER / f"sub_{c['id']}.png", c['start'], c['end'], f"vsub_{c['id']}")
@@ -645,7 +644,7 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-r', '30',
         '-profile:v', 'high', '-level', '4.2', '-movflags', '+faststart',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-        '-t', '40.0', '-metadata', 'title=焼け野原からオタクの聖地へ　秋葉原80年の変貌',
+        '-t', '40.0', '-metadata', 'title=海を陸に変えてきた東京　東京湾岸の埋め立て400年',
         '-metadata', 'comment=Procedural Blender 4.5 diorama; history sources in README/sources_and_credits.txt',
         str(out_path)]
     print('[mux] ffmpeg inputs:', len(inputs) // 2, 'overlay windows:', ov_idx - 2)
@@ -656,8 +655,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['audio', 'overlays', 'mux', 'all'], default='all')
-    ap.add_argument('--frames-dir', default=str(OUT / 'frames_akiba'))
-    ap.add_argument('--out', default=str(OUT / 'akihabara_shorts_1080x1920.mp4'))
+    ap.add_argument('--frames-dir', default=str(OUT / 'frames_tokyo'))
+    ap.add_argument('--out', default=str(OUT / 'tokyo_shorts_1080x1920.mp4'))
     ap.add_argument('--res', default='1080x1920')
     ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='slow')
