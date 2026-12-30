@@ -13,36 +13,39 @@ import argparse, asyncio, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio', 'pieces')
 
-# Tsukiji v2 (ChatGPT review applied): present closure -> Nihonbashi fish
-# market -> 1923 quake + 1935 opening -> postwar peak + congestion ->
-# 2001 Toyosu decision + contamination -> present split.
-# Cut boundaries (s): 0-5.2 / 5.2-13.2 / 13.2-20.2 / 20.2-27.2 / 27.2-35.2 / 35.2-40.0
+# Yokohama/Minato Mirai v2 (ChatGPT review applied): present industrial past
+# -> 1859 opening of a ~100-house village -> silk export + red-brick warehouse
+# -> 1923 quake + US military seizure -> postwar industrial waterfront ->
+# 1983 MM21 start + 1993 Landmark Tower -> present towers.
+# Cut boundaries (s): 0-5.2 / 5.2-13.2 / 13.2-20.2 / 20.2-27.2 / 27.2-34.8 / 34.8-40.0
 CUTS = [
     ('cut1', 0.0, 5.2, [
-        ('c1a', '築地市場、2018年に閉場。', 55),
-        ('c1c', '埋め立てた土地。', 75),
+        ('c1a', '高層ビルが並ぶ、横浜・みなとみらい。', 65),
+        ('c1b', 'かつて造船所と貨物線路のあった場所です。', 75),
     ], 0.14, 0.12),
     ('cut2', 5.2, 13.2, [
-        ('c2a', '魚市場は江戸時代から日本橋に。', 60),
-        ('c2b', '船の魚が江戸の食を支えた。', 60),
-    ], 0.14, 0.18),
+        ('c2a', '1859年、横浜が開港。', 75),
+        ('c2b', '約100戸の小さな村でした。', 80),
+        ('c2c', '幕府は外国人を遠ざけるため、', 85),
+        ('c2d', '神奈川宿を避け、横浜を開港場に。', 90),
+    ], 0.12, 0.18),
     ('cut3', 13.2, 20.2, [
-        ('c3a', '1923年、震災で日本橋の魚市場が焼失。', 65),
-        ('c3b', '築地に臨時市場、1935年に正式開場。', 65),
-    ], 0.14, 0.20),
+        ('c3a', '横浜は生糸などの輸出で発展。', 70),
+        ('c3b', '近代的な埠頭や倉庫が整備され、', 70),
+        ('c3c', '1911年、赤レンガ倉庫2号館が完成。', 75),
+    ], 0.12, 0.20),
     ('cut4', 20.2, 27.2, [
-        ('c4a', '戦後、築地は世界最大級の魚市場へ。', 60),
-        ('c4b', 'しかし老朽化し、人と車が集中。', 60),
-    ], 0.14, 0.20),
+        ('c4a', '1923年、震災で横浜港は壊滅的な被害に。', 70),
+        ('c4b', '終戦後、港湾施設の約9割が米軍に接収。', 75),
+    ], 0.12, 0.20),
     ('cut5', 27.2, 34.8, [
-        ('c5a', '2001年、豊洲移転が正式決定。', 60),
-        ('c5b', '東京ガス工場跡で土壌汚染が発覚。', 65),
-        ('c5c', '対策と検証を経て2018年開場。', 65),
+        ('c5a', '高度成長期、造船所や貨物ヤード、港湾倉庫が。', 65),
+        ('c5b', '横浜の物流と工業を支える場所でした。', 65),
     ], 0.14, 0.20),
     ('cut6', 34.8, 40.0, [
-        ('c6a', '市場は豊洲へ。', 50),
-        ('c6b', '築地に場外市場が残り、台所は新しい海へ。', 62),
-    ], 0.14, 0.14),
+        ('c6a', '1983年、再開発開始。', 95),
+        ('c6b', 'ランドマークタワー開業で街は一変。', 95),
+    ], 0.12, 0.14),
 ]
 
 async def edge_one(text, voice, rate, out):
