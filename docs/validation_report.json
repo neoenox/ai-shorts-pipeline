@@ -267,7 +267,7 @@
     "sampled_frames_not_black": {
       "ok": true,
       "detail": {
-        "min_mean_luminance": 0.338
+        "min_mean_luminance": 0.333
       }
     },
     "final_contact_sheet_created": {
@@ -279,8 +279,8 @@
   "warnings": [],
   "media": {
     "duration": 40.0,
-    "size_bytes": 11778137,
-    "bit_rate": 2355627,
+    "size_bytes": 12095108,
+    "bit_rate": 2419021,
     "video": {
       "codec_name": "h264",
       "width": 1080,

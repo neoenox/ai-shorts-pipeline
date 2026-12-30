@@ -1,0 +1,5 @@
+BLEND_CHECK scene= Shinjuku_Shorts engine= BLENDER_EEVEE_NEXT res= 1080 1920 fps= 30 frames= 1 1200 objects= 448 collections= ['00_SHARED', '01_1885_Meiji18', '02_1889_Meiji22', '03_1920s_Taisho_Showa', '04_1960s_Postwar', '05_Modern', '06_Camera_Lights'] camera= CAM_Shorts images= 0 samples= 4
+Blender 4.5.18 LTS (hash 4b433dc91dcc built 2026-12-15 01:34:15)
+Read blend: "C:\Users\neoen\.t3\scratch\2026-12-25-blender-ai-3d-shorts-blender-ca173cd1\output\shinjuku_diorama.blend"
+
+Blender quit

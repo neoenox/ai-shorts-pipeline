@@ -1,0 +1,51 @@
+## 806565 label=東京府統計書. 明治18年 keys=['@context', '@type', '@id', 'label', 'metadata', 'license', 'attribution', 'logo', 'seeAlso', 'sequences', 'structures']
+  Persistent ID: info:ndljp/pid/806565
+  Title: 東京府統計書.明治18年
+  Publisher: 東京府
+  Publication Date: 明17-45
+  Publication Date (W3CDTF fortmat): 1912
+  Call Number: 14.4-13
+  Bibliographic ID: 000000454797
+  DOI: 10.11501/806565
+  Access Restrictions: PDM
+  URL: https://dl.ndl.go.jp/info:ndljp/pid/806565
+  seeAlso: https://dl.ndl.go.jp/api/oaipmh?verb=GetRecord&metadataPrefix=dcndl_porta&identifier=oai:dl.ndl.go.jp:info:ndljp/pid/806565  rendering: None
+  canvases=261
+  canvas keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  label=121 keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  images: [{'@type': 'oa:Annotation', 'motivation': 'sc:painting', 'on': 'https://dl.ndl.go.jp/api/iiif/806565/canvas/121', 'resource': {'@id': 'https://dl.ndl.go.jp/api/iiif/806565/R0000121/full/full/0/default.jpg', '@type': 'dctypes:Image', 'format': 'image/jpeg', 'width': 5531, 'height': 4047, 'service': {'@context': 'http://iiif.io/api/image/2/context.json', '@id': 'https://dl.ndl.go.jp/api/iiif/806565/R0000121', 'profile': 'http://iiif.io/api/image/2/level1.json'}}}]
+  structures=39 first=[{'@id': 'https://dl.ndl.go.jp/api/iiif/806565/range/1', '@type': 'sc:Range', 'label': '目次', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806565/canvas/2']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806565/range/2', '@type': 'sc:Range', 'label': '土地', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806565/canvas/13']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806565/range/3', '@type': 'sc:Range', 'label': '戸数及人口', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806565/canvas/26']}]
+## 806566 label=東京府統計書. 明治19年 keys=['@context', '@type', '@id', 'label', 'metadata', 'license', 'attribution', 'logo', 'seeAlso', 'sequences', 'structures']
+  Persistent ID: info:ndljp/pid/806566
+  Title: 東京府統計書.明治19年
+  Publisher: 東京府
+  Publication Date: 明17-45
+  Publication Date (W3CDTF fortmat): 1912
+  Call Number: 14.4-13
+  Bibliographic ID: 000000454797
+  DOI: 10.11501/806566
+  Access Restrictions: PDM
+  URL: https://dl.ndl.go.jp/info:ndljp/pid/806566
+  seeAlso: https://dl.ndl.go.jp/api/oaipmh?verb=GetRecord&metadataPrefix=dcndl_porta&identifier=oai:dl.ndl.go.jp:info:ndljp/pid/806566  rendering: None
+  canvases=261
+  canvas keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  label=121 keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  images: [{'@type': 'oa:Annotation', 'motivation': 'sc:painting', 'on': 'https://dl.ndl.go.jp/api/iiif/806566/canvas/121', 'resource': {'@id': 'https://dl.ndl.go.jp/api/iiif/806566/R0000121/full/full/0/default.jpg', '@type': 'dctypes:Image', 'format': 'image/jpeg', 'width': 5473, 'height': 4010, 'service': {'@context': 'http://iiif.io/api/image/2/context.json', '@id': 'https://dl.ndl.go.jp/api/iiif/806566/R0000121', 'profile': 'http://iiif.io/api/image/2/level1.json'}}}]
+  structures=36 first=[{'@id': 'https://dl.ndl.go.jp/api/iiif/806566/range/1', '@type': 'sc:Range', 'label': '目次', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806566/canvas/2']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806566/range/2', '@type': 'sc:Range', 'label': '土地', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806566/canvas/13']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806566/range/3', '@type': 'sc:Range', 'label': '戸数及人口', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806566/canvas/28']}]
+## 806570 label=東京府統計書. 明治23年 keys=['@context', '@type', '@id', 'label', 'metadata', 'license', 'attribution', 'logo', 'seeAlso', 'sequences', 'structures']
+  Persistent ID: info:ndljp/pid/806570
+  Title: 東京府統計書.明治23年
+  Publisher: 東京府
+  Publication Date: 明17-45
+  Publication Date (W3CDTF fortmat): 1912
+  Call Number: 14.4-13
+  Bibliographic ID: 000000454797
+  DOI: 10.11501/806570
+  Access Restrictions: PDM
+  URL: https://dl.ndl.go.jp/info:ndljp/pid/806570
+  seeAlso: https://dl.ndl.go.jp/api/oaipmh?verb=GetRecord&metadataPrefix=dcndl_porta&identifier=oai:dl.ndl.go.jp:info:ndljp/pid/806570  rendering: None
+  canvases=299
+  canvas keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  label=121 keys=['@id', '@type', 'label', 'width', 'height', 'images']
+  images: [{'@type': 'oa:Annotation', 'motivation': 'sc:painting', 'on': 'https://dl.ndl.go.jp/api/iiif/806570/canvas/121', 'resource': {'@id': 'https://dl.ndl.go.jp/api/iiif/806570/R0000121/full/full/0/default.jpg', '@type': 'dctypes:Image', 'format': 'image/jpeg', 'width': 5457, 'height': 3961, 'service': {'@context': 'http://iiif.io/api/image/2/context.json', '@id': 'https://dl.ndl.go.jp/api/iiif/806570/R0000121', 'profile': 'http://iiif.io/api/image/2/level1.json'}}}]
+  structures=32 first=[{'@id': 'https://dl.ndl.go.jp/api/iiif/806570/range/1', '@type': 'sc:Range', 'label': '目次', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806570/canvas/3']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806570/range/2', '@type': 'sc:Range', 'label': '土地', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806570/canvas/15']}, {'@id': 'https://dl.ndl.go.jp/api/iiif/806570/range/3', '@type': 'sc:Range', 'label': '戸数及人口', 'canvases': ['https://dl.ndl.go.jp/api/iiif/806570/canvas/30']}]

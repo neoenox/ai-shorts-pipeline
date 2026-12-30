@@ -1,0 +1,12 @@
+
+## title=日本鉄道報告 status=429 len=147
+items=0
+
+## title=甲武鉄道 status=429 len=147
+items=0
+
+## any=甲武鉄道 新宿 開業 status=429 len=147
+items=0
+
+## any=日本鉄道 品川線 新宿 status=429 len=147
+items=0
