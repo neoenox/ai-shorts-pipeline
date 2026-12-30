@@ -279,6 +279,18 @@ def make_flagpole_mb(h=1.6):
     return mb
 
 
+def make_us_flag_mb(h=1.5):
+    """US flag on a pole: white field + blue canton (simplified)."""
+    mb = MB()
+    mb.cyl_z(0, 0, 0.0, 0.022, h, 'steel_light', seg=6)
+    mb.box(0.02, 0.02 + 0.55, -0.02, 0.26, h - 0.40, h - 0.14, 'flag_white')
+    mb.box(0.02, 0.02 + 0.20, -0.02, 0.10, h - 0.38, h - 0.16, 'flag_blue' if 'flag_blue' in MATS else 'window_blue')
+    for i in range(3):
+        rz = h - 0.36 + i * 0.07
+        mb.box(0.02, 0.02 + 0.55, -0.02, 0.26, rz, rz + 0.02, 'flag_red')
+    return mb
+
+
 def make_ferris_mb(r=1.5):
     """Cosmo-Clock-style ferris wheel in the XZ plane (facing -y/+y)."""
     mb = MB()
@@ -462,9 +474,12 @@ def build_meiji():
         era.add(f'Wh_{i}', wmb, loc=(x, shore_y(x) + 1.3, 0.02), rot_z=0.02,
                 instant=False, birth=0.5 + i * 0.12, dur=0.55, style='uniform')
 
-    # red-brick customs warehouse — hero, appears ~mid cut (1911)
+    # red-brick customs warehouse — hero, appears ~mid cut (1911), with a smaller annex
     era.add('BrickWH', make_brick_wh_mb(), loc=(9.5, shore_y(9.5) + 1.5, 0.02),
             rot_z=-0.03, instant=False, birth=2.6, dur=0.8, style='uniform')
+    wh2 = make_warehouse_mb(w=2.2, d=1.6, h=1.0, wall='brick_pale', roof='roof_slate')
+    era.add('BrickAnnex', wh2, loc=(12.6, shore_y(12.6) + 1.6, 0.02), rot_z=0.05,
+            instant=False, birth=2.9, dur=0.7, style='uniform')
 
     # long pier + steamship
     era.add('Pier', make_pier_mb(4.2, 1.0), loc=(-13.0, shore_y(-13.0) + 0.3, 0.0),
@@ -553,6 +568,18 @@ def build_quake():
             rot_z=math.pi / 2, instant=False, birth=3.9, dur=0.5, style='grow_y')
     era.add('Flag', make_flagpole_mb(), loc=(-5.5, shore_y(-5.5) + 2.0, 0.02),
             instant=False, birth=4.0, dur=0.5, style='uniform')
+    era.add('USFlag', make_us_flag_mb(), loc=(1.0, shore_y(1.0) + 2.6, 0.02),
+            instant=False, birth=4.1, dur=0.5, style='uniform')
+    # commandeered freight cars / supply crates near the base
+    for i, (x, y) in enumerate(((-7.0, shore_y(-7.0) + 1.6), (-2.5, shore_y(-2.5) + 1.4))):
+        cmb = MB()
+        cmb.box(-0.45, 0.45, -0.30, 0.30, 0.10, 0.55, 'military_olive')
+        cmb.box(-0.48, 0.48, -0.33, 0.33, 0.55, 0.62, 'roof_gray')
+        for wx in (-0.28, 0.28):
+            for wy in (-0.32, 0.32):
+                cmb.cyl_z(wx, wy, 0.0, 0.08, 0.09, 'coal_black', seg=6)
+        era.add(f'Boxcar_{i}', cmb, loc=(x, y, 0.02), rot_z=rng.uniform(-0.06, 0.06),
+                instant=False, birth=4.2 + i * 0.15, dur=0.5, style='uniform')
     # tents
     for i, (x, y) in enumerate(((-10.5, shore_y(-10.5) + 4.5), (-6.8, shore_y(-6.8) + 5.0))):
         tmb = MB()
@@ -704,22 +731,22 @@ CUT_POSES_YOKOHAMA = {
         (0.00, 18.0, 48.0, 70.0, 0.0, 4.0, 0.5, 0.5, 3.0, 0.5, 0.66),
         (0.14, 15.0, 45.0, 62.0, 0.0, 4.5, 0.5, 0.5, 3.5, 0.5, 0.60),
         (0.45, 12.0, 42.0, 54.0, 0.5, 5.0, 0.6, 0.5, 4.0, 0.8, 0.55),
-        (1.00, 10.0, 40.0, 50.0, 0.5, 5.2, 0.6, 0.5, 4.2, 0.8, 0.54),
+        (1.00, -10.0, 32.0, 44.0, 0.0, 4.5, 0.4, 0.0, 4.0, 0.5, 0.50),
     ], 'smooth'),
     # cut2: low over the sea toward the village (1859)
     'cut2': ((157, 396), [
         (0.00, -10.0, 32.0, 44.0, 0.0, 4.5, 0.4, 0.0, 4.0, 0.5, 0.50),
-        (1.00, -4.0, 30.0, 38.0, 0.0, 5.0, 0.4, 0.0, 4.5, 0.5, 0.46),
+        (1.00, -8.0, 36.0, 48.0, -4.0, 4.5, 0.5, -4.0, 4.0, 0.6, 0.50),
     ], 'smooth'),
     # cut3: drift along the port — warehouses -> brick customs house
     'cut3': ((397, 606), [
         (0.00, -8.0, 36.0, 48.0, -4.0, 4.5, 0.5, -4.0, 4.0, 0.6, 0.50),
-        (1.00, 6.0, 34.0, 42.0, 4.0, 4.5, 0.5, 4.0, 4.0, 0.6, 0.48),
+        (1.00, -12.0, 38.0, 50.0, -6.0, 4.0, 0.5, -6.0, 3.8, 0.6, 0.52),
     ], 'smooth'),
     # cut4: over damaged quay -> military base
     'cut4': ((607, 816), [
         (0.00, -12.0, 38.0, 50.0, -6.0, 4.0, 0.5, -6.0, 3.8, 0.6, 0.52),
-        (1.00, 2.0, 36.0, 44.0, 0.0, 4.5, 0.5, 0.0, 4.2, 0.6, 0.48),
+        (1.00, -16.0, 42.0, 56.0, -8.0, 3.5, 0.5, -8.0, 3.0, 0.6, 0.54),
     ], 'smooth'),
     # cut5: high oblique over shipyard + freight yard
     'cut5': ((817, 1044), [

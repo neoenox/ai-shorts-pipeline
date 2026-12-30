@@ -398,13 +398,13 @@ def draw_footer(img, cut_no):
     # ※注釈は情報過多とShorts下部UI干渉を避けるため冒頭・末尾のみ表示
     if cut_no not in (1, 6):
         return
-    txt = '※ 模型・配置・配色は模式表現です。史実は資料に基づきます。'
+    txt = '※ 模型は模式表現です'
     if cut_no == 6:
-        txt = '※ 模型・配置・配色は模式表現です。史実：横浜市・神奈川県 ほか公開資料'
-        draw_text(img, (W // 2, 1806), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
+        txt = '※ 模型は模式表現です。史実：横浜市・神奈川県 ほか公開資料'
+        draw_text(img, (W // 2, 1752), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
-        draw_text(img, (W // 2, 1800), txt, get_font('sans', 22, 'Medium'), (222, 228, 226, 190), anchor='ma',
+        draw_text(img, (W // 2, 1748), txt, get_font('sans', 22, 'Medium'), (222, 228, 226, 190), anchor='ma',
                   shadow=(0, 2, 4, 150))
 
 
@@ -468,20 +468,20 @@ def make_title_card():
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     add_scrims(img, top_h=620, top_alpha=210, bottom_start=1230, bottom_alpha=238, top_solid=340)
     draw_brand(img, 1)
-    rounded_card(img, (44, 138, 844, 612), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
+    rounded_card(img, (44, 138, 844, 668), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
     d = ImageDraw.Draw(img)
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
     title = 'みなとみらい。\n港の仕事場が街になった理由'
-    draw_text(img, (78, 208), title, get_font('serif', 72, 'Bold'), IVORY, spacing=16, line_spacing=4,
+    draw_text(img, (78, 208), title, get_font('serif', 68, 'Bold'), IVORY, spacing=14, line_spacing=4,
               shadow=(0, 6, 12, 200))
     d.rectangle((84, 484, 300, 487), fill=GOLD)
     draw_text(img, (84, 504), 'この場所には、かつて造船所と貨物線路があった。',
               get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 560), 'FROM SHIPYARD TO SKYLINE', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 566), 'FROM SHIPYARD TO SKYLINE', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 606), '開港の村から高層ビルまで、160年の変貌',
+    draw_text(img, (84, 616), '開港の村から高層ビルまで、160年の変貌',
               get_font('sans', 24, 'Bold'), GOLD_SOFT, shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
