@@ -40,26 +40,25 @@ CUT_INFO = {
     'cut1': {'idx': 1, 'start': 0.0, 'end': 5.2},
     'cut2': {'idx': 2, 'start': 5.2, 'end': 13.2},
     'cut3': {'idx': 3, 'start': 13.2, 'end': 20.2},
-    'cut4': {'idx': 4, 'start': 20.2, 'end': 26.2},
-    'cut5': {'idx': 5, 'start': 26.2, 'end': 34.2},
-    'cut6': {'idx': 6, 'start': 34.2, 'end': 40.0},
+    'cut4': {'idx': 4, 'start': 20.2, 'end': 27.2},
+    'cut5': {'idx': 5, 'start': 27.2, 'end': 34.8},
+    'cut6': {'idx': 6, 'start': 34.8, 'end': 40.0},
 }
 
 CAPTIONS = {
-    'c1a': '今の東京湾岸。',
-    'c1b': 'ここは、かつて海でした。',
-    'c2a': '1590年、家康が江戸に入府。',
-    'c2b': '城下町を広げるため、',
-    'c2c': '堀と山の土で、\n日比谷入江を埋め立てました。',
-    'c3a': '1655年、幕府は永代浦を\nごみ捨て場に指定。',
-    'c3b': 'ごみや火事の残土は、\n土地の造成に使われました。',
-    'c4a': '江戸の東では新田開発が進み、',
-    'c4b': '海は農地へ変わりました。',
-    'c5a': '黒船来航で、品川沖に砲台築造。',
-    'c5b': '明治以降は港や工場へ拡大。',
-    'c5c': '高度成長で、さらに加速。',
-    'c6a': '東京湾の埋立地は\n累計約250平方キロ。',
-    'c6b': '湾の水面の約2割。\n海岸線は人が変えてきた。',
+    'c1a': '築地市場、\n2018年に閉場。',
+    'c1c': '埋め立てた土地。',
+    'c2a': '魚市場は江戸時代から\n日本橋に。',
+    'c2b': '船の魚が江戸の食を支えた。',
+    'c3a': '1923年、震災で日本橋の\n魚市場が焼失。',
+    'c3b': '築地に臨時市場、\n1935年に正式開場。',
+    'c4a': '戦後、築地は世界最大級の\n魚市場へ。',
+    'c4b': 'しかし老朽化し、\n人と車が集中。',
+    'c5a': '2001年、豊洲移転が\n正式決定。',
+    'c5b': '東京ガス工場跡で\n土壌汚染が発覚。',
+    'c5c': '対策と検証を経て\n2018年開場。',
+    'c6a': '市場は豊洲へ。',
+    'c6b': '築地に場外市場が残り、\n台所は新しい海へ。',
 }
 
 # Colours (RGBA)
@@ -386,7 +385,7 @@ def draw_brand(img, cut_no):
     """Top-left series mark. Cut 1 deliberately hides the place name."""
     d = ImageDraw.Draw(img)
     d.rectangle((64, 60, 108, 66), fill=GOLD)
-    label = '湾岸の400年' if cut_no == 1 else '東京湾岸の変貌'
+    label = '築地→豊洲' if cut_no == 1 else '東京の台所移転'
     draw_text(img, (122, 44), label, get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 160))
     if cut_no == 1:
         draw_text(img, (1016, 46), 'PROLOGUE', get_font('sans', 24, 'Bold'), GOLD, anchor='ra',
@@ -399,7 +398,7 @@ def draw_footer(img, cut_no):
         return
     txt = '※ 模型・配置・配色は模式表現です。史実は資料に基づきます。'
     if cut_no == 6:
-        txt = '※ 模型・配置・配色は模式表現です。史実：国土交通省・東京都港湾局・環境省 ほか公開資料'
+        txt = '※ 模型・配置・配色は模式表現です。史実：東京都中央卸売市場・水産庁 ほか公開資料'
         draw_text(img, (W // 2, 1806), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
@@ -472,15 +471,15 @@ def make_title_card():
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
-    title = '海を陸に変えてきた\n東京'
-    draw_text(img, (78, 208), title, get_font('serif', 80, 'Bold'), IVORY, spacing=16, line_spacing=4,
+    title = '築地から豊洲へ。\n東京の台所が移った理由'
+    draw_text(img, (78, 208), title, get_font('serif', 72, 'Bold'), IVORY, spacing=16, line_spacing=4,
               shadow=(0, 6, 12, 200))
     d.rectangle((84, 484, 300, 487), fill=GOLD)
-    draw_text(img, (84, 504), '400年前、東京湾岸は海だった。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
+    draw_text(img, (84, 504), '築地市場は2018年に閉場。', get_font('serif', 31, 'SemiBold'), IVORY_SOFT,
               shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 560), 'FROM SEA TO CITY', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 560), 'FROM TSUKIJI TO TOYOSU', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 606), 'なぜ、海は街になったのか？', get_font('sans', 24, 'Bold'), GOLD_SOFT,
+    draw_text(img, (84, 606), 'なぜ、海の上へ引っ越したのか？', get_font('sans', 24, 'Bold'), GOLD_SOFT,
               shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
@@ -493,40 +492,39 @@ def make_ui(cut_no):
     add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '1590 ｜ 江戸幕府', '日比谷入江の埋め立て', '城下町を広げるため\n堀の土と山の土で海を埋める',
-                        '1603年 日本橋方面が造成', era_size=84,
+        draw_era_header(img, '江戸時代 ｜ 魚河岸', '日本橋魚市場', '船で運ばれた魚が集まり\n江戸の食を支えた',
+                        '水運とともに発展', era_size=84,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
-        draw_era_header(img, '1655 ｜ 江戸中期', '深川永代浦', 'ごみ捨て場に指定された\n湿地が、のちに造成地へ',
-                        '', era_size=86,
-                        era_is_japanese=True, sub_size=33)
+        draw_era_header(img, '1923–1935 ｜ 関東大震災', '築地市場の誕生', '日本橋魚市場が焼失\n築地に臨時市場→1935年正式開場',
+                        '', era_size=80, era_is_japanese=True, sub_size=33)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '江戸時代 ｜ 新田開発', '海が農地へ', '隅田川河口の東で\n干拓と新田が進む',
-                        '街並みは模式模型', era_size=80,
+        draw_era_header(img, '戦後 ｜ 世界最大級', '築地の全盛と限界', '魚市場として世界最大級\nしかし老朽化・過密化が深刻に',
+                        '場内鉄道は1987年に廃止', era_size=78,
                         era_is_japanese=True, sub_size=33)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '幕末–昭和 ｜ 近代', '砲台から工場へ', '品川沖に砲台築造\n港・工場・高度成長で拡大',
-                        '', era_size=76, era_is_japanese=True, sub_size=31)
+        draw_era_header(img, '2001–2018 ｜ 移転', '豊洲は元・ガス工場跡', '東京ガス工場跡の埋立地\n土壌汚染対策を経て開場',
+                        '', era_size=80, era_is_japanese=True, sub_size=33)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
         draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), '湾岸の街', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (1016, 56), 'TOKYO BAY', get_font('sans', 26, 'Bold'), GOLD_SOFT,
+        draw_text(img, (x, y + 32), '海の上の台所', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (1016, 56), 'TOYOSU', get_font('sans', 26, 'Bold'), GOLD_SOFT,
                   anchor='ra', shadow=(0, 3, 6, 170))
         sy = y + 32 + int(92 * 1.30) + 8
-        draw_text(img, (x, sy), '港・住宅・公園が広がる埋立地は累計約250km²', get_font('serif', 32, 'SemiBold'), IVORY,
+        draw_text(img, (x, sy), '市場は豊洲へ。築地には場外市場が残る', get_font('serif', 32, 'SemiBold'), IVORY,
                   shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 54), '湾の水面の約2割に相当', get_font('sans', 24, 'Medium'), MUTED,
+        draw_text(img, (x, sy + 54), '築地も豊洲も、もとは海だった', get_font('sans', 24, 'Medium'), MUTED,
                   shadow=(0, 3, 6, 170))
-        draw_text(img, (x, sy + 100), 'あなたの街の下は、海だった？',
+        draw_text(img, (x, sy + 100), '台所の引っ越しは、海を渡った',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
         draw_footer(img, 6)
     return img
@@ -560,8 +558,8 @@ def make_inlet_label():
     box = (58, 1080, 520, 1198)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
     d.rectangle((82, 1100, 100, 1103), fill=GOLD)
-    draw_text(img, (82, 1108), '日比谷入江の埋め立て（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1154), '堀の土と山の土で、海を埋めて街を造成', get_font('sans', 22, 'Medium'), IVORY_SOFT,
+    draw_text(img, (82, 1108), '日本橋魚市場（模式）', get_font('sans', 33, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1154), '船で運ばれた魚が集まる江戸の台所', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
     # leader line toward the inlet being filled
     d.line((104, 1198, 240, 1244), fill=(218, 181, 112, 230), width=3)
@@ -626,11 +624,11 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
     add_overlay(OVER / 'ui_cut1_title.png', 0.0, 5.2, 'v1')
     add_overlay(OVER / 'ui_cut2.png', 5.2, 13.2, 'v2')
     add_overlay(OVER / 'ui_cut3.png', 13.2, 20.2, 'v3')
-    add_overlay(OVER / 'ui_cut4.png', 20.2, 26.2, 'v4')
-    add_overlay(OVER / 'ui_cut5.png', 26.2, 34.2, 'v5')
-    add_overlay(OVER / 'ui_cut6.png', 34.2, 40.0, 'v6')
-    # inlet label: shown during the Edo reclamation cut, once filling is visible
-    add_overlay(OVER / 'label_inlet.png', 8.20, 13.0, 'v7', enable_expr="between(t,8.20,12.999)")
+    add_overlay(OVER / 'ui_cut4.png', 20.2, 27.2, 'v4')
+    add_overlay(OVER / 'ui_cut5.png', 27.2, 34.8, 'v5')
+    add_overlay(OVER / 'ui_cut6.png', 34.8, 40.0, 'v6')
+    # market label: shown during the Edo fish-market cut
+    add_overlay(OVER / 'label_inlet.png', 7.20, 12.8, 'v7', enable_expr="between(t,7.20,12.799)")
     # subtitles, exactly on narration windows
     for c in timing['captions']:
         add_overlay(OVER / f"sub_{c['id']}.png", c['start'], c['end'], f"vsub_{c['id']}")
@@ -644,7 +642,7 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-r', '30',
         '-profile:v', 'high', '-level', '4.2', '-movflags', '+faststart',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-        '-t', '40.0', '-metadata', 'title=海を陸に変えてきた東京　東京湾岸の埋め立て400年',
+        '-t', '40.0', '-metadata', 'title=築地から豊洲へ　東京の台所が移った理由【3Dジオラマ】',
         '-metadata', 'comment=Procedural Blender 4.5 diorama; history sources in README/sources_and_credits.txt',
         str(out_path)]
     print('[mux] ffmpeg inputs:', len(inputs) // 2, 'overlay windows:', ov_idx - 2)
@@ -655,8 +653,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['audio', 'overlays', 'mux', 'all'], default='all')
-    ap.add_argument('--frames-dir', default=str(OUT / 'frames_tokyo'))
-    ap.add_argument('--out', default=str(OUT / 'tokyo_shorts_1080x1920.mp4'))
+    ap.add_argument('--frames-dir', default=str(OUT / 'frames_tsukiji'))
+    ap.add_argument('--out', default=str(OUT / 'tsukiji_shorts_1080x1920.mp4'))
     ap.add_argument('--res', default='1080x1920')
     ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='slow')
