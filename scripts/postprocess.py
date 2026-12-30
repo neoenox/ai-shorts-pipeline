@@ -350,7 +350,7 @@ def draw_text(base, xy, text, fnt, fill=IVORY, anchor='la', stroke=0, stroke_fil
     base.alpha_composite(layer)
 
 
-def add_scrims(img, top_h=700, top_alpha=235, bottom_start=1230, bottom_alpha=238, top_solid=390):
+def add_scrims(img, top_h=540, top_alpha=225, bottom_start=1230, bottom_alpha=238, top_solid=290):
     """Dark gradient scrims at top and bottom of a 1080x1920 RGBA overlay.
     The top is nearly opaque behind the header block and fades out by top_h."""
     arr = np.zeros((H, W, 4), dtype=np.uint8)
@@ -464,7 +464,7 @@ def overlay_cut2_legend(img):
 def make_title_card():
     """Cut 1 (0.0-5.2 s): prologue over the present-day Tokyo waterfront."""
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    add_scrims(img, top_h=700, top_alpha=215, bottom_start=1230, bottom_alpha=238)
+    add_scrims(img, top_h=620, top_alpha=210, bottom_start=1230, bottom_alpha=238, top_solid=340)
     draw_brand(img, 1)
     rounded_card(img, (44, 138, 844, 612), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
     d = ImageDraw.Draw(img)
@@ -493,33 +493,33 @@ def make_ui(cut_no):
     if cut_no == 2:
         draw_brand(img, 2)
         draw_era_header(img, '江戸時代 ｜ 魚河岸', '日本橋魚市場', '船で運ばれた魚が集まり\n江戸の食を支えた',
-                        '水運とともに発展', era_size=84,
-                        era_is_japanese=True, sub_size=33)
+                        '', era_size=76,
+                        era_is_japanese=True, sub_size=30)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
         draw_era_header(img, '1923–1935 ｜ 関東大震災', '築地市場の誕生', '日本橋魚市場が焼失\n築地に臨時市場→1935年正式開場',
-                        '', era_size=80, era_is_japanese=True, sub_size=33)
+                        '', era_size=72, era_is_japanese=True, sub_size=30)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
         draw_era_header(img, '戦後 ｜ 世界最大級', '築地の全盛と限界', '魚市場として世界最大級\nしかし老朽化・過密化が深刻に',
-                        '場内鉄道は1987年に廃止', era_size=78,
-                        era_is_japanese=True, sub_size=33)
+                        '', era_size=70,
+                        era_is_japanese=True, sub_size=30)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
         draw_era_header(img, '2001–2018 ｜ 移転', '豊洲は元・ガス工場跡', '東京ガス工場跡の埋立地\n土壌汚染対策を経て開場',
-                        '', era_size=80, era_is_japanese=True, sub_size=33)
+                        '', era_size=72, era_is_japanese=True, sub_size=30)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
         draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), '海の上の台所', get_font('serif', 92, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (x, y + 32), '海の上の台所', get_font('serif', 84, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
         draw_text(img, (1016, 56), 'TOYOSU', get_font('sans', 26, 'Bold'), GOLD_SOFT,
                   anchor='ra', shadow=(0, 3, 6, 170))
-        sy = y + 32 + int(92 * 1.30) + 8
+        sy = y + 32 + int(84 * 1.30) + 8
         draw_text(img, (x, sy), '市場は豊洲へ。築地には場外市場が残る', get_font('serif', 32, 'SemiBold'), IVORY,
                   shadow=(0, 4, 8, 190))
         draw_text(img, (x, sy + 54), '築地も豊洲も、もとは海だった', get_font('sans', 24, 'Medium'), MUTED,

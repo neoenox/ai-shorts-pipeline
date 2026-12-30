@@ -134,16 +134,44 @@ def ground_cap_mb(mat='ground_urban', z=0.024, inset=0.15):
 
 
 def toyosu_island_mb(top='ground_concrete', ztop=0.0):
-    """Toyosu island base: sloped earth + flat top (local coords centred 0,0)."""
+    """Toyosu island: rectangular partitioned landfill (local coords centred 0,0)
+    with a seawall rim and an internal road grid."""
     mb = MB()
-    mb.cyl_z(0, 0, -0.80, TOYOSU_RX * 0.82, 0.80, 'earth_mid', seg=20, r_top=TOYOSU_RX * 0.95)
-    mb.loft_ellipse(0, 0, -0.02, 0.02 + ztop, TOYOSU_RX * 0.98, TOYOSU_RY * 0.98,
-                    TOYOSU_RX * 0.90, TOYOSU_RY * 0.90, top, seg=20)
+    W, D = 5.6, 3.4
+    # earth base, stepped like placed fill
+    mb.box(-W * 0.84, W * 0.84, -D * 0.84, D * 0.84, -0.80, -0.32, 'earth_mid')
+    mb.box(-W * 0.94, W * 0.94, -D * 0.94, D * 0.94, -0.32, -0.05, 'earth_mid')
+    mb.box(-W, W, -D, D, -0.05, 0.02 + ztop, top)
+    # seawall rim
+    rim = 'concrete_dark'
+    t = 0.24
+    mb.box(-W - 0.12, W + 0.12, -D - 0.12, -D + t, 0.0, 0.16, rim)
+    mb.box(-W - 0.12, W + 0.12, D - t, D + 0.12, 0.0, 0.16, rim)
+    mb.box(-W - 0.12, -W + t, -D, D, 0.0, 0.16, rim)
+    mb.box(W - t, W + 0.12, -D, D, 0.0, 0.16, rim)
+    # internal roads
+    for gx in (-2.3, 0.3):
+        mb.box(gx - 0.13, gx + 0.13, -D + 0.5, D - 0.5, 0.02, 0.05, 'road_asphalt')
+    for gy in (-1.1, 1.3):
+        mb.box(-W + 0.5, W - 0.5, gy - 0.13, gy + 0.13, 0.02, 0.05, 'road_asphalt')
     return mb
 
 
 def add_island(era, name, top='ground_concrete', **kw):
     return era.add(name, toyosu_island_mb(top=top), loc=(TOYOSU[0], TOYOSU[1], 0), **kw)
+
+
+def demolish(obj, era, start_s, dur_s=0.9):
+    """Shrink an already-animated object to nothing (demolition / teardown)."""
+    fs = era.cut_start - 1
+    f0 = fs + int(round(start_s * FPS))
+    f1 = f0 + max(2, int(round(dur_s * FPS)))
+    cur = tuple(obj.scale)
+    obj.scale = cur
+    obj.keyframe_insert('scale', frame=f0)
+    obj.scale = (0.001, 0.001, 0.001)
+    obj.keyframe_insert('scale', frame=f1)
+    obj.scale = cur
 
 
 # ----------------------------------------------------------------------------
@@ -326,7 +354,7 @@ def build_present_prologue():
 
     # --- Toyosu island: market halls in rows + cranes ---
     add_island(era, 'Toyosu_Island', instant=False, birth=0.05, dur=0.8, style='grow_xy')
-    halls = [(-3.2, 0.8, 4.6, 2.4, 1.5), (-0.6, 1.2, 5.0, 2.6, 1.7),
+    halls = [(-2.9, 0.8, 4.4, 2.4, 1.5), (-0.6, 1.2, 5.0, 2.6, 1.7),
              (2.0, 0.7, 4.4, 2.2, 1.4), (-1.8, -1.4, 3.8, 2.0, 1.3),
              (1.6, -1.6, 3.6, 1.9, 1.2)]
     for i, (dx, dy, w, d, h) in enumerate(halls):
@@ -340,8 +368,8 @@ def build_present_prologue():
                 rot_z=math.pi + rng.uniform(-0.15, 0.15), instant=False,
                 birth=0.5 + i * 0.18, dur=0.6, style='uniform')
     # pier edge + containers
-    for i, (dx, dy, c) in enumerate(((-2.4, 2.9, 'container_red'), (0.4, 3.0, 'container_blue'),
-                                     (3.0, 2.8, 'container_green'))):
+    for i, (dx, dy, c) in enumerate(((-2.4, 2.3, 'container_red'), (0.4, 2.4, 'container_blue'),
+                                     (3.0, 2.2, 'container_green'))):
         cmb = make_container_mb(c)
         era.add(f'Toyosu_Cont_{i}', cmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
                 rot_z=rng.uniform(-0.4, 0.4), instant=False,
@@ -386,12 +414,29 @@ def build_edo():
     rng = random.Random(1603)
     era.add('Ground', ground_cap_mb('ground_dirt'), instant=True)
 
-    # Nihonbashi bridge marker: low bridge deck over the water at x~-17.5
+    # stone quay wall along the shoreline (kawagishi embankment, x -18..-8)
+    qb = MB()
+    for i in range(9):
+        x0 = -18.2 + i * 1.15
+        xc = x0 + 0.575
+        y = COAST(xc)
+        qb.box(x0, x0 + 1.15, y - 0.38, y + 0.06, 0.02, 0.22, 'stone_gray')
+    era.add('Quay_Wall', qb, instant=False, birth=0.15, dur=0.7, style='grow_x')
+
+    # Nihonbashi bridge marker: arched wooden bridge over the water at x~-17.5
     bmb = MB()
-    bmb.box(-18.6, -16.4, -0.4, 0.4, 0.05, 0.16, 'wood_mid')
-    for i in range(5):
-        bx = -18.4 + i * 0.5
-        bmb.box(bx - 0.05, bx + 0.05, -0.4, 0.4, -0.2, 0.05, 'timber_dark')
+    bmb.box(-18.7, -16.3, -0.55, 0.55, 0.02, 0.14, 'wood_mid')
+    bmb.box(-18.5, -16.5, -0.42, 0.42, 0.14, 0.20, 'wood_mid')
+    # railing posts + rails along both edges
+    for i in range(6):
+        bx = -18.4 + i * 0.48
+        for sy in (-0.55, 0.55):
+            bmb.box(bx - 0.04, bx + 0.04, sy - 0.04, sy + 0.04, 0.20, 0.42, 'timber_dark')
+    bmb.box(-18.4, -16.6, -0.60, -0.50, 0.40, 0.46, 'timber_dark')
+    bmb.box(-18.4, -16.6, 0.50, 0.60, 0.40, 0.46, 'timber_dark')
+    # stone abutments
+    bmb.box(-18.9, -18.5, -0.7, 0.7, -0.05, 0.30, 'stone_gray')
+    bmb.box(-16.5, -16.1, -0.7, 0.7, -0.05, 0.30, 'stone_gray')
     era.add('Nihonbashi_Bridge', bmb, instant=False, birth=0.1, dur=0.6, style='uniform')
 
     # fish market stalls along shore x -15..-9
@@ -409,12 +454,13 @@ def build_edo():
         era.add(f'Crate_{i}', cmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 3),
                 instant=False, birth=0.6 + i * 0.1, dur=0.45, style='uniform')
 
-    # moored boats along the water edge
-    for i, (x, y, rz) in enumerate(((-16.5, -0.6, 0.2), (-13.5, -1.0, -0.15),
-                                    (-10.5, -0.8, 0.3), (-8.0, -0.5, -0.2))):
+    # moored boats along the water edge (seaward of the quay wall)
+    for i, (x, rz) in enumerate(((-16.5, 0.2), (-13.5, -0.15), (-11.2, 0.25),
+                                 (-10.5, 0.3), (-8.0, -0.2))):
+        y = COAST(x) - 0.85 + rng.uniform(-0.15, 0.15)
         bb = bt.make_boat_mb('fish' if i % 2 == 0 else 'ferry')
         era.add(f'Boat_{i}', bb, loc=(x, y, -0.42), rot_z=rz,
-                instant=False, birth=0.5 + i * 0.2, dur=0.7, style='uniform')
+                instant=False, birth=0.5 + i * 0.18, dur=0.7, style='uniform')
 
     # machiya rows behind the market
     for i in range(5):
@@ -445,12 +491,13 @@ def build_quake():
     era.add('Ground', ground_cap_mb('ground_dirt'), instant=True)
 
     # burnt Nihonbashi market: charred stalls + fires at x -14..-9 (visible from start)
+    fires = []
     for i in range(5):
         x = -14.0 + i * 1.2 + rng.uniform(-0.3, 0.3)
         y = COAST(x) + 0.9 + rng.uniform(-0.2, 0.2)
         fmb = make_fire_mb(seed=i)
-        era.add(f'Fire_{i}', fmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 3),
-                instant=True)
+        fires.append(era.add(f'Fire_{i}', fmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 3),
+                             instant=True))
     for i in range(4):
         x = -13.6 + i * 1.5 + rng.uniform(-0.4, 0.4)
         y = COAST(x) + 2.0 + rng.uniform(-0.3, 0.3)
@@ -480,14 +527,17 @@ def build_quake():
     era.add('Tsukiji_Hall3', hmb3, loc=(-8.8, COAST(-8.8) + 3.0, 0.03),
             rot_z=0.05, instant=False, birth=4.0, dur=0.6, style='uniform')
 
-    # reconstruction cranes near Nihonbashi
+    # reconstruction cranes near Nihonbashi (appear as rebuilding starts)
     for i, (x, y) in enumerate(((-15.5, 3.4), (-12.5, 3.8))):
         cmb = bt.make_crane_mb(h=3.0, jib=2.6)
         era.add(f'Crane_{i}', cmb, loc=(x, y, 0.02), rot_z=math.pi + rng.uniform(-0.2, 0.2),
-                instant=False, birth=1.2 + i * 0.4, dur=0.6, style='uniform')
+                instant=False, birth=1.9 + i * 0.5, dur=0.6, style='uniform')
 
     _people_on_coast(era, rng, -10.5, -2.5, n=10, birth0=4.2)
     era.finalize()
+    # fires die down as the new market halls complete (~4.3s into the cut)
+    for i, f in enumerate(fires):
+        demolish(f, era, 4.1 + i * 0.15, dur_s=0.8)
     return era
 
 
@@ -559,45 +609,61 @@ def build_toyosu():
     add_island(era, 'Toyosu_Island', top='ground_concrete', instant=False,
                birth=0.05, dur=0.8, style='grow_xy')
 
-    # phase 1: Tokyo Gas plant (pops early = 1950s-80s background)
+    # phase 1: Tokyo Gas plant on the former factory site (early in the cut)
+    gas_objs = []
     for i, (dx, dy) in enumerate(((-3.0, 0.6), (-1.4, 1.0), (0.6, 0.8))):
         tmb = make_gas_tank_mb(r=0.5 + 0.08 * i, h=1.3 + 0.2 * i)
-        era.add(f'GasTank_{i}', tmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
-                instant=False, birth=0.3 + i * 0.2, dur=0.6, style='uniform')
+        gas_objs.append(era.add(f'GasTank_{i}', tmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
+                                instant=False, birth=0.5 + i * 0.2, dur=0.6, style='uniform'))
     for i, (dx, dy, h) in enumerate(((-2.0, -0.6, 2.6), (1.8, -0.4, 2.2))):
         smb = bt.make_stack_mb(h=h, r=0.14)
-        era.add(f'GasStack_{i}', smb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
-                instant=False, birth=0.6 + i * 0.2, dur=0.6, style='uniform')
+        gas_objs.append(era.add(f'GasStack_{i}', smb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
+                                instant=False, birth=0.9 + i * 0.2, dur=0.6, style='uniform'))
     # pipes
     pb = MB()
     pb.box(-3.4, 2.2, -0.2, 0.2, 0.03, 0.10, 'gas_pipe')
     pb.box(-3.4, -3.0, -0.2, 0.2, 0.03, 0.10, 'gas_pipe')
     pb.box(2.2, 2.6, -0.2, 0.2, 0.03, 0.10, 'gas_pipe')
-    era.add('GasPipes', pb, loc=(TOYOSU[0], TOYOSU[1], 0), instant=False,
-            birth=0.5, dur=0.6, style='grow_x')
+    gas_objs.append(era.add('GasPipes', pb, loc=(TOYOSU[0], TOYOSU[1], 0), instant=False,
+                            birth=0.8, dur=0.6, style='grow_x'))
 
-    # phase 2: contamination pit (pops ~mid cut = 汚染発覚)
+    # phase 2: contamination pit (pops ~mid cut = 汚染発覚・対策)
     pmb = make_soil_pit_mb()
     era.add('SoilPit', pmb, loc=(TOYOSU[0] - 0.5, TOYOSU[1] + 1.6, 0.02),
-            instant=False, birth=2.6, dur=0.7, style='uniform')
+            instant=False, birth=3.2, dur=0.7, style='uniform')
 
-    # phase 3: new market (pops ~65% = 2018 opening)
-    hall_specs = [(-2.8, -1.4, 4.8, 2.6, 1.6), (0.2, -1.2, 5.2, 2.8, 1.7),
-                  (3.0, -1.6, 4.0, 2.2, 1.4)]
+    # phase 3: new market — multiple halls on the partitioned blocks (2018)
+    hall_specs = [(-3.0, -1.5, 4.4, 2.4, 1.5), (-0.6, -1.3, 5.0, 2.6, 1.6),
+                  (2.2, -1.6, 4.2, 2.2, 1.4), (-2.2, 0.6, 3.6, 2.0, 1.3),
+                  (0.8, 0.9, 3.4, 1.9, 1.2), (3.4, 0.4, 3.0, 1.8, 1.2)]
     for i, (dx, dy, w, d, h) in enumerate(hall_specs):
         hmb = make_market_hall_mb(w=w, d=d, h=h)
         era.add(f'Market_{i}', hmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
-                instant=False, birth=4.6 + i * 0.25, dur=0.6, style='uniform')
-    for i, (dx, dy) in enumerate(((-4.0, -2.4), (4.2, -2.2))):
+                rot_z=rng.uniform(-0.05, 0.05), instant=False,
+                birth=4.7 + i * 0.22, dur=0.55, style='uniform')
+    # logistics: trucks + containers on the island roads
+    for i, (dx, dy, rz) in enumerate(((-3.8, -2.5, 0.1), (1.2, -2.6, -0.06), (4.2, -2.4, 0.05))):
+        tmb = make_truck_mb()
+        era.add(f'Truck_{i}', tmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.04), rot_z=rz,
+                instant=False, birth=5.6 + i * 0.15, dur=0.5, style='uniform')
+    for i, (dx, dy, c) in enumerate(((-4.3, 1.9, 'container_red'), (4.5, 1.9, 'container_blue'))):
+        cmb = make_container_mb(c)
+        era.add(f'Cont_{i}', cmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.04),
+                rot_z=rng.uniform(-0.4, 0.4), instant=False,
+                birth=5.8 + i * 0.12, dur=0.5, style='uniform')
+    for i, (dx, dy) in enumerate(((-4.0, -2.6), (4.6, -2.5))):
         cmb = bt.make_crane_mb(h=3.2, jib=2.8)
         era.add(f'Crane_{i}', cmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
                 rot_z=math.pi + rng.uniform(-0.15, 0.15), instant=False,
-                birth=5.0 + i * 0.3, dur=0.6, style='uniform')
+                birth=5.4 + i * 0.3, dur=0.6, style='uniform')
 
     bmb = bt.make_rainbow_bridge_mb(BRIDGE_A[0], BRIDGE_A[1], BRIDGE_B[0], BRIDGE_B[1],
                                     deck_z=0.5, tower_h=3.2)
     era.add('Rainbow_Bridge', bmb, instant=False, birth=0.4, dur=0.8, style='uniform')
     era.finalize()
+    # gas plant is demolished during the decontamination phase (~3.7-4.6s)
+    for i, g in enumerate(gas_objs):
+        demolish(g, era, 3.6 + i * 0.18, dur_s=0.9)
     return era
 
 
@@ -609,15 +675,15 @@ def build_present_final():
     era.add('Ground', ground_cap_mb('ground_concrete'), instant=True)
 
     add_island(era, 'Toyosu_Island', top='ground_concrete', instant=True)
-    halls = [(-3.2, -1.4, 4.8, 2.6, 1.6), (0.2, -1.0, 5.2, 2.8, 1.7),
-             (3.2, -1.6, 4.0, 2.2, 1.4), (-1.6, 0.9, 3.6, 2.0, 1.3),
+    halls = [(-2.9, -1.4, 4.6, 2.6, 1.6), (0.2, -1.0, 5.2, 2.8, 1.7),
+             (3.0, -1.6, 3.8, 2.2, 1.4), (-1.6, 0.9, 3.6, 2.0, 1.3),
              (1.8, 0.7, 3.4, 1.9, 1.2)]
     for i, (dx, dy, w, d, h) in enumerate(halls):
         hmb = make_market_hall_mb(w=w, d=d, h=h)
         era.add(f'Toyosu_Hall_{i}', hmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
                 rot_z=rng.uniform(-0.05, 0.05), instant=False,
                 birth=0.15 + i * 0.10, dur=0.5, style='uniform')
-    for i, (dx, dy) in enumerate(((-4.2, 2.2), (4.4, 2.0), (-4.0, -2.8))):
+    for i, (dx, dy) in enumerate(((-4.2, 2.2), (4.4, 2.0), (-4.0, -2.4))):
         cmb = bt.make_crane_mb(h=3.2, jib=2.8)
         era.add(f'Toyosu_Crane_{i}', cmb, loc=(TOYOSU[0] + dx, TOYOSU[1] + dy, 0.03),
                 rot_z=math.pi + rng.uniform(-0.15, 0.15), instant=False,
@@ -654,6 +720,8 @@ CUT_POSES_TSUKIJI = {
     # cut1: high wide over Toyosu + Tsukiji -> push toward the market
     'cut1': ((1, 156), [
         (0.00, 20.0, 50.0, 72.0, 2.0, -1.0, 0.5, 3.0, -2.0, 0.5, 0.66),
+        (0.14, 17.0, 47.0, 64.0, 0.0, -0.5, 0.5, 1.5, -1.5, 0.5, 0.60),
+        (0.45, 14.0, 45.0, 58.0, -1.5, 0.8, 0.6, -2.5, 1.0, 0.8, 0.55),
         (1.00, 12.0, 44.0, 55.0, -2.0, 1.0, 0.6, -3.0, 1.5, 1.0, 0.55),
     ], 'smooth'),
     # cut2: low over the water toward Nihonbashi (west)
@@ -687,12 +755,12 @@ CUT_POSES_TSUKIJI = {
 }
 
 ERA_GRADE = {
-    1:    dict(sun_e=4.2, sun_c=(1.0, 0.72, 0.50), bg=(0.040, 0.026, 0.060, 1.0), bg_s=0.58),
-    157:  dict(sun_e=5.8, sun_c=(1.0, 0.90, 0.76), bg=(0.024, 0.036, 0.046, 1.0), bg_s=0.60),
-    397:  dict(sun_e=5.4, sun_c=(1.0, 0.82, 0.62), bg=(0.030, 0.030, 0.040, 1.0), bg_s=0.58),
-    607:  dict(sun_e=5.6, sun_c=(0.98, 0.86, 0.68), bg=(0.026, 0.034, 0.042, 1.0), bg_s=0.60),
-    817:  dict(sun_e=5.8, sun_c=(1.0, 0.88, 0.72), bg=(0.024, 0.036, 0.046, 1.0), bg_s=0.60),
-    1045: dict(sun_e=4.2, sun_c=(1.0, 0.70, 0.50), bg=(0.040, 0.026, 0.060, 1.0), bg_s=0.58),
+    1:    dict(sun_e=4.2, sun_c=(1.0, 0.70, 0.46), bg=(0.044, 0.024, 0.062, 1.0), bg_s=0.56),
+    157:  dict(sun_e=5.0, sun_c=(1.0, 0.74, 0.50), bg=(0.052, 0.030, 0.020, 1.0), bg_s=0.54),
+    397:  dict(sun_e=5.2, sun_c=(1.0, 0.78, 0.56), bg=(0.040, 0.030, 0.026, 1.0), bg_s=0.56),
+    607:  dict(sun_e=5.4, sun_c=(0.96, 0.84, 0.64), bg=(0.028, 0.032, 0.042, 1.0), bg_s=0.58),
+    817:  dict(sun_e=5.6, sun_c=(1.0, 0.90, 0.76), bg=(0.020, 0.034, 0.050, 1.0), bg_s=0.60),
+    1045: dict(sun_e=4.2, sun_c=(1.0, 0.68, 0.46), bg=(0.044, 0.024, 0.062, 1.0), bg_s=0.56),
 }
 
 
