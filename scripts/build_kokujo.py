@@ -99,6 +99,9 @@ def add_materials():
         'palace_roof':   ('#4a5258', 0.68, 0.15, None, 0, 0.24, 10.0, 0.08),
         'weather_brick': ('#9a4a3a', 0.85, 0.0, None, 0, 0.30, 8.0, 0.08),
         'weather_pale':  ('#c9b8a0', 0.88, 0.0, None, 0, 0.30, 8.0, 0.08),
+        'azalea_pink':   ('#c4486a', 0.80, 0.0, None, 0, 0.30, 8.0, 0.06),
+        'flower_white':  ('#e8e2d0', 0.80, 0.0, None, 0, 0.30, 8.0, 0.06),
+        'flower_yellow': ('#d8b83a', 0.80, 0.0, None, 0, 0.30, 8.0, 0.06),
         # people
         'coat_red':      ('#7a3b32', 0.85, 0.0, None, 0, 0.30, 8.0, 0.08),
         'coat_blue':     ('#3c5a78', 0.85, 0.0, None, 0, 0.30, 8.0, 0.08),
@@ -126,6 +129,23 @@ def ground_box_mb(mat='earth_top', z=0.024):
 def lawn_patch_mb(cx, cy, w, d):
     mb = MB()
     mb.box(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, 0.026, 0.034, 'park_grass')
+    return mb
+
+
+def make_bush_mb(seed=0, flower='azalea_pink', r=0.30):
+    """Flowering shrub: lumpy leaf mound dotted with small blossoms."""
+    rng = random.Random(seed)
+    mb = MB()
+    mb.ellipsoid(0.0, 0.0, 0.55 * r, 1.0 * r, 0.9 * r, 0.62 * r, 'leaf_mid', seg=8, rings=4)
+    mb.ellipsoid(0.55 * r, 0.15 * r, 0.45 * r, 0.62 * r, 0.6 * r, 0.45 * r, 'leaf_dark', seg=7, rings=4)
+    mb.ellipsoid(-0.5 * r, -0.1 * r, 0.42 * r, 0.58 * r, 0.55 * r, 0.42 * r, 'leaf_dark', seg=7, rings=4)
+    mb.ellipsoid(0.1 * r, -0.35 * r, 0.42 * r, 0.5 * r, 0.45 * r, 0.36 * r, 'leaf_light', seg=7, rings=4)
+    for k in range(7):
+        a = rng.uniform(0, 6.28)
+        rr = rng.uniform(0.15, 0.72) * r
+        zz = (0.62 + 0.42 * (1 - (rr / r) ** 2)) * r
+        mb.ellipsoid(rr * math.cos(a), rr * math.sin(a) * 0.9, zz,
+                     0.14 * r, 0.14 * r, 0.10 * r, flower, seg=5, rings=3)
     return mb
 
 
@@ -384,25 +404,31 @@ def make_ishigaki_mb_side(y0, y1, x, direction):
     return mb
 
 
-def build_prologue():
-    """Cut1: present Higashi-Gyoen — lawn, pond, trees, palace blocks."""
-    fs, fe = KOKU_CUTS['PROLOGUE'][:2]
-    era = bs.Era('PROLOGUE', '01_Present_Prologue', [(fs, fe)], cut_start_for_pops=fs)
-    rng = random.Random(1968)
+def _garden(era, rng):
+    """Present-day Higashi-Gyoen garden. Cut1 and cut6 share this exact layout so the loop matches:
+    two ponds, crossing paths, 26 trees, 6 pines, flowering shrubs, palace blocks and offices."""
+    grng = random.Random(1968)
     era.add('Ground', ground_box_mb('park_grass'), instant=True)
 
-    # garden lawn patches + pond (south half)
+    # lawn patches (south half)
     for i, (cx, cy, w, d) in enumerate(((-6, -6.5, 8, 5), (5, -7.0, 9, 5),
-                                        (-1, -4.0, 10, 4), (8, -3.5, 5, 3))):
+                                        (-1, -4.0, 10, 4), (8, -3.5, 5, 3),
+                                        (-9.0, -9.2, 5, 2.6), (1.5, -10.0, 8, 2.4))):
         era.add(f'Lawn_{i}', lawn_patch_mb(cx, cy, w, d), instant=True)
+    # main pond (west) + small east pond
     pond = MB()
     pond.box(-7.5, -3.5, -7.5, -4.5, 0.02, 0.05, 'pond_water')
     pond.box(-8.0, -3.0, -8.0, -4.0, 0.02, 0.045, 'pond_water')
     pond.box(-6.8, -4.2, -7.9, -5.9, 0.02, 0.05, 'pond_water')
     era.add('Pond', pond, instant=False, birth=0.15, dur=0.6, style='grow_xy')
-    # garden path
+    pond2 = MB()
+    pond2.box(4.4, 7.6, -5.1, -4.3, 0.02, 0.045, 'pond_water')
+    pond2.box(4.9, 6.7, -5.45, -4.05, 0.02, 0.05, 'pond_water')
+    era.add('Pond2', pond2, instant=False, birth=0.20, dur=0.6, style='grow_xy')
+    # paths: approach walk + crossing walk
     path = MB()
-    path.box(-1.2, 1.2, -9.5, -1.9, 0.03, 0.05, 'garden_path')
+    path.box(-1.2, 1.2, -9.6, -1.5, 0.03, 0.05, 'garden_path')
+    path.box(-9.6, 9.6, -6.55, -5.95, 0.03, 0.048, 'garden_path')
     era.add('Path', path, instant=False, birth=0.2, dur=0.6, style='grow_y')
 
     # moat + stone walls (still present inside the palace grounds)
@@ -417,27 +443,51 @@ def build_prologue():
     era.add('Tenshudai', make_tenshudai_mb(), loc=(TENSHU_POS[0], TENSHU_POS[1], 0.0), instant=False,
             birth=0.4, dur=0.7, style='uniform')
 
-    # trees scattered through the garden
-    for i in range(12):
-        x = rng.uniform(-11, 11)
-        y = rng.uniform(-9.5, 1.0)
-        if MOAT[2] - 0.5 < y < MOAT[3] + 0.5 and abs(x) < 10.5:
-            y = -3.0
+    # trees scattered through the garden (kept off the paths and ponds)
+    def _free(x, y, trees):
+        if abs(x) < 1.9:
+            return False
+        if -8.5 < x < -2.9 and -6.4 < y < -3.3:
+            return False
+        if 4.0 < x < 8.0 and -5.7 < y < -3.9:
+            return False
+        return all((x - tx) ** 2 + (y - ty) ** 2 > 2.5 ** 2 for tx, ty in trees)
+
+    trees = []
+    tries = 0
+    while len(trees) < 26 and tries < 4000:
+        tries += 1
+        x = grng.uniform(-11.6, 11.6)
+        y = grng.uniform(-10.3, -1.7)
+        if _free(x, y, trees):
+            trees.append((x, y))
+    for i, (x, y) in enumerate(trees):
         tmb = bt.make_tree_tokyo_mb(leaf=('leaf_dark', 'leaf_mid', 'leaf_light')[i % 3],
-                                     trunk_h=rng.uniform(0.55, 0.85),
-                                     crown_r=rng.uniform(0.32, 0.48))
-        era.add(f'Tree_{i}', tmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 6.28),
-                instant=False, birth=0.5 + i * 0.12, dur=0.5, style='uniform')
+                                     trunk_h=grng.uniform(0.55, 0.9),
+                                     crown_r=grng.uniform(0.32, 0.50))
+        era.add(f'Tree_{i}', tmb, loc=(x, y, 0.03), rot_z=grng.uniform(0, 6.28),
+                instant=False, birth=0.45 + i * 0.045, dur=0.45, style='uniform')
     # pines near the walls
-    for i, (x, y) in enumerate(((-6.0, 9.0), (6.0, 9.0), (-7.4, 4.4), (7.4, 4.4))):
-        era.add(f'Pine_{i}', make_pine_mb(), loc=(x, y, 0.02), rot_z=rng.uniform(0, 6.28),
-                instant=False, birth=0.8 + i * 0.1, dur=0.4, style='uniform')
+    for i, (x, y) in enumerate(((-6.0, 9.0), (6.0, 9.0), (-7.4, 4.4), (7.4, 4.4),
+                                (-7.6, 7.0), (7.6, 7.0))):
+        era.add(f'Pine_{i}', make_pine_mb(), loc=(x, y, 0.02), rot_z=grng.uniform(0, 6.28),
+                instant=False, birth=0.8 + i * 0.08, dur=0.4, style='uniform')
+    # flowering shrubs along the walks, pond rims and lawn edges
+    for i, (x, y, r) in enumerate((
+            (-2.2, -2.2, 0.30), (-1.9, -4.5, 0.26), (2.0, -3.0, 0.32), (2.2, -5.8, 0.26),
+            (2.1, -8.0, 0.30), (-2.3, -7.2, 0.28), (-3.3, -2.0, 0.26), (3.4, -2.1, 0.30),
+            (-8.6, -3.5, 0.28), (-8.4, -6.7, 0.26), (-4.0, -7.1, 0.24), (4.3, -3.7, 0.28),
+            (8.6, -2.6, 0.30), (9.8, -5.2, 0.26), (-10.2, -2.0, 0.28), (10.6, -8.6, 0.30),
+            (-5.6, -9.8, 0.26), (5.2, -9.9, 0.28))):
+        bmb = make_bush_mb(seed=300 + i, flower=('azalea_pink', 'flower_white', 'flower_yellow')[i % 3], r=r)
+        era.add(f'Bush_{i}', bmb, loc=(x, y, 0.03), rot_z=grng.uniform(0, 6.28),
+                instant=False, birth=0.9 + i * 0.03, dur=0.35, style='grow_z')
 
     # palace-side low buildings at the back (Sanno storage / palace hint)
     for i, (x, y, w, d, h) in enumerate((
             (-4.5, 11.5, 3.2, 1.8, 1.2), (4.8, 11.8, 3.6, 2.0, 1.3))):
         bmb = make_palace_block_mb(w=w, d=d, h=h)
-        era.add(f'Palace_{i}', bmb, loc=(x, y, 0.02), rot_z=rng.uniform(-0.04, 0.04),
+        era.add(f'Palace_{i}', bmb, loc=(x, y, 0.02), rot_z=grng.uniform(-0.04, 0.04),
                 instant=False, birth=0.9 + i * 0.15, dur=0.6, style='uniform')
     # a couple of modern-ish blocks far back (imperial household offices hint)
     for i, (x, w, h) in enumerate(((-8.5, 2.2, 2.2), (8.0, 2.4, 2.6))):
@@ -445,15 +495,24 @@ def build_prologue():
                                win='window_cool', accent='roof_gray', floors=2,
                                cols_s=2, cols_e=2, rng=random.Random(700 + i),
                                shopfront=False, roofbox=True, sign=False, glass_band=False)
-        era.add(f'Office_{i}', bmb, loc=(x, 14.0, 0.02), rot_z=rng.uniform(-0.05, 0.05),
+        era.add(f'Office_{i}', bmb, loc=(x, 14.0, 0.02), rot_z=grng.uniform(-0.05, 0.05),
                 instant=False, birth=1.1 + i * 0.15, dur=0.6, style='uniform')
 
     spots = []
-    for i in range(12):
+    while len(spots) < 12:
         x = rng.uniform(-10, 10)
-        y = rng.uniform(-9, -2.5)
+        y = rng.uniform(-9.5, -2.6)
+        if abs(x) < 1.6 or (-8.5 < x < -2.9 and -6.4 < y < -3.3) or (4.0 < x < 8.0 and -5.7 < y < -3.9):
+            continue
         spots.append((x, y))
-    _people(era, rng, spots, birth0=1.3)
+    _people(era, rng, spots, birth0=1.2)
+
+
+def build_prologue():
+    """Cut1: present Higashi-Gyoen — lawn, ponds, trees, palace blocks."""
+    fs, fe = KOKU_CUTS['PROLOGUE'][:2]
+    era = bs.Era('PROLOGUE', '01_Present_Prologue', [(fs, fe)], cut_start_for_pops=fs)
+    _garden(era, random.Random(1968))
     era.finalize()
     return era
 
@@ -518,10 +577,10 @@ def clean_keys(keys):
     return out
 
 
-def key_flame(ob, fs, t_birth, t_end=7.0, seed=0, wob=0.20, fade_in=0.28, fade_out=0.22):
+def key_flame(ob, fs, t_birth, t_end=7.0, seed=0, wob=0.20, fade_in=0.28, fade_out=0.22, cut_len=7.0):
     """Flicker: hidden until t_birth, blooms in, wobbles, fades out after t_end."""
     rng = random.Random(seed)
-    fe_cut = fs + int(round(7.0 * FPS))
+    fe_cut = fs + int(round(cut_len * FPS))
     fb = fs + int(round(t_birth * FPS))
     f_end = fs + int(round(t_end * FPS))
     keys = [(fs - 1, (0.001, 0.001, 0.001)), (fb, (0.001, 0.001, 0.001))]
@@ -544,21 +603,21 @@ def key_flame(ob, fs, t_birth, t_end=7.0, seed=0, wob=0.20, fade_in=0.28, fade_o
     bs.key_scale(ob, clean_keys(keys), interp='BEZIER')
 
 
-def add_flame(era, name, loc, w, h, t_birth, t_end=7.0, seed=0):
+def add_flame(era, name, loc, w, h, t_birth, t_end=7.0, seed=0, cut_len=7.0):
     mb = make_flame_mb(w, h, seed=seed)
     ob = era.add(name, mb, loc=loc, rot_z=0.0, instant=True)
-    key_flame(ob, era.cut_start, t_birth, t_end=t_end, seed=seed * 7 + 3)
+    key_flame(ob, era.cut_start, t_birth, t_end=t_end, seed=seed * 7 + 3, cut_len=cut_len)
     return ob
 
 
-def add_puff(era, name, mat, loc, t_birth, rise, drift, s_end, life=3.2, seed=0, squash=0.9):
+def add_puff(era, name, mat, loc, t_birth, rise, drift, s_end, life=3.2, seed=0, squash=0.9, cut_len=7.0):
     """Smoke puff: blooms while rising, then hangs/drifts for the rest of the cut."""
     fs = era.cut_start
     rng = random.Random(seed)
     mb = make_puff_mb(mat)
     ob = era.add(name, mb, loc=loc, rot_z=rng.uniform(0, 6.28), instant=True)
     fb = fs + int(round(t_birth * FPS))
-    f_cut = fs + int(round(7.0 * FPS)) + 4
+    f_cut = fs + int(round(cut_len * FPS)) + 4
     f_fe = min(fb + max(6, int(round(life * FPS))), f_cut)
     sx = s_end * rng.uniform(0.86, 1.14)
     sy = s_end * rng.uniform(0.86, 1.14)
@@ -899,132 +958,169 @@ def build_no_tenshu():
 
 
 def build_meiji_war():
-    """Cut5: weather tower -> Meiji palace -> 1945 air raid -> empty tenshudai."""
+    """Cut5: weather tower on the tenshudai -> tower gone, Meiji palace blocks on the bailey ->
+    1945 air raid burns the palace only; the stone tenshudai stays empty."""
     fs, fe = KOKU_CUTS['MEIJI_WAR'][:2]
+    CUT_LEN = (fe - fs + 1) / FPS
     era = bs.Era('MEIJI_WAR', '05_Meiji_War', [(fs, fe)], cut_start_for_pops=fs)
     rng = random.Random(1945)
+    # static castle frame (no pop-in at the cut open)
     era.add('Ground', ground_box_mb('earth_top'), instant=True)
     era.add('Moat', make_moat_mb(), instant=True)
-    era.add('Wall_F', make_ishigaki_mb(-6.8, 6.8, WALL_Y + 0.55, h=0.8),
-            instant=False, birth=0.1, dur=0.5, style='grow_x')
-    era.add('Wall_W', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, -6.95, 1),
-            instant=False, birth=0.15, dur=0.5, style='grow_y')
-    era.add('Wall_E', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, 6.95, -1),
-            instant=False, birth=0.2, dur=0.5, style='grow_y')
-    era.add('Tenshudai', make_tenshudai_mb(), loc=(TENSHU_POS[0], TENSHU_POS[1], 0.0), instant=False,
-            birth=0.15, dur=0.6, style='uniform')
-    for i, (x, y) in enumerate(((-4.6, 5.0), (4.6, 5.0))):
-        ymb = make_yagura_mb(scale=0.85)
-        era.add(f'Yagura_{i}', ymb, loc=(x, y, 0.0), instant=False,
-                birth=0.5 + i * 0.15, dur=0.5, style='uniform')
-    for i, (x, y) in enumerate(((-6.0, 9.0), (6.0, 9.0))):
-        era.add(f'Pine_{i}', make_pine_mb(), loc=(x, y, 0.02), rot_z=rng.uniform(0, 6.28),
-                instant=False, birth=0.7 + i * 0.1, dur=0.4, style='uniform')
+    era.add('Wall_F', make_ishigaki_mb(-6.8, 6.8, WALL_Y + 0.55, h=0.8), instant=True)
+    era.add('Wall_W', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, -6.95, 1), instant=True)
+    era.add('Wall_E', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, 6.95, -1), instant=True)
+    era.add('Tenshudai', make_tenshudai_mb(), loc=(TENSHU_POS[0], TENSHU_POS[1], 0.0), instant=True)
+    # two surviving turrets set back at the rear corners (bailey stays clear for the palace)
+    for i, (x, y) in enumerate(((-5.7, 8.6), (5.7, 8.6))):
+        era.add(f'Yagura_{i}', make_yagura_mb(scale=0.85), loc=(x, y, 0.0), instant=True)
+    for i, (x, y) in enumerate(((-6.3, 9.7), (6.3, 9.7))):
+        era.add(f'Pine_{i}', make_pine_mb(), loc=(x, y, 0.02), rot_z=rng.uniform(0, 6.28), instant=True)
 
-    # Meiji palace blocks on the former goten/honmaru ground
+    # 0.3s: brick weather tower rises on the empty tenshudai ("明治になると天守台に観測塔")
+    wt = era.add('WeatherTower', make_weather_tower_mb(),
+                 loc=(TENSHU_POS[0], TENSHU_POS[1], 1.05), instant=False,
+                 birth=0.30, dur=0.55, style='grow_z')
+
+    # 1.5s: Meiji palace blocks rise on the bailey IN FRONT of the podium, not on it
+    #       (wings y 3.50-5.20, front hall y 3.28-4.83; tenshudai foot starts at y 5.5)
     palace_objs = []
     for i, (x, y, w, d, h) in enumerate((
-            (-3.4, 3.9, 3.4, 1.9, 1.3), (3.4, 3.9, 3.4, 1.9, 1.3),
-            (0.0, 5.4, 4.2, 2.0, 1.4))):
+            (-4.3, 4.35, 3.0, 1.7, 1.25), (4.3, 4.35, 3.0, 1.7, 1.25),
+            (0.0, 4.05, 3.2, 1.55, 0.95))):
         bmb = make_palace_block_mb(w=w, d=d, h=h)
         palace_objs.append(era.add(f'Palace_{i}', bmb, loc=(x, y, 0.0),
-                                   rot_z=rng.uniform(-0.05, 0.05), instant=False,
-                                   birth=0.9 + i * 0.2, dur=0.6, style='uniform'))
-    # brick weather tower rises on the tenshudai (~1.4s)
-    era.add('WeatherTower', make_weather_tower_mb(),
-            loc=(TENSHU_POS[0], TENSHU_POS[1], 1.05), instant=False,
-            birth=1.4, dur=0.7, style='uniform')
+                                   rot_z=rng.uniform(-0.04, 0.04), instant=False,
+                                   birth=1.50 + i * 0.14, dur=0.55, style='grow_z'))
+    # tower comes down during "その後は宮殿が置かれ" (1.80-2.82s), well before the air raid
+    demolish(wt, era, 1.95, dur_s=0.45)
 
-    # ~2.9s: tower comes down (removed in the 1920s)
-    # ~4.4s: 1945 air raid burns the palace blocks
-    glow, smoke = make_fire_mb()
-    era.add('FireGlow', glow, loc=(0.0, 4.6, 0.2),
-            instant=False, birth=4.3, dur=0.4, style='uniform')
-    era.add('Smoke', smoke, loc=(0.0, 4.6, 2.2),
-            instant=False, birth=4.4, dur=0.5, style='uniform')
+    # --- 1945 air raid: flames on the palace roofs (local 2.95s onward) ---
+    roof_flames = [
+        ('Fl_Pa', -5.30, 4.05, 1.08, 0.58, 0.86, 2.96, 3.80),
+        ('Fl_Pb', -4.30, 3.80, 1.22, 0.66, 0.98, 3.05, 3.84),
+        ('Fl_Pc', -3.30, 4.02, 1.10, 0.56, 0.84, 3.12, 3.84),
+        ('Fl_Pd', 3.30, 4.02, 1.10, 0.58, 0.88, 3.00, 3.92),
+        ('Fl_Pe', 4.30, 3.88, 1.20, 0.66, 0.96, 3.08, 3.94),
+        ('Fl_Pf', 5.30, 4.05, 1.08, 0.54, 0.82, 3.16, 3.92),
+        ('Fl_Pg', -0.90, 3.62, 0.86, 0.52, 0.78, 3.20, 4.02),
+        ('Fl_Ph', 0.05, 3.58, 0.90, 0.58, 0.86, 3.28, 4.02),
+        ('Fl_Pi', 0.95, 3.62, 0.86, 0.50, 0.76, 3.34, 4.02),
+    ]
+    burst_flames = [
+        ('Fl_Ba', -4.3, 3.70, 0.55, 1.25, 1.55, 3.50, 4.36),
+        ('Fl_Bb', 4.3, 3.70, 0.55, 1.25, 1.55, 3.60, 4.40),
+        ('Fl_Bc', 0.0, 3.45, 0.45, 1.15, 1.35, 3.70, 4.44),
+    ]
+    heap_flames = [
+        ('Fl_Ha', -5.00, 4.05, 0.24, 0.50, 0.72, 3.96, CUT_LEN + 1.0),
+        ('Fl_Hb', -4.20, 3.70, 0.28, 0.56, 0.82, 4.06, CUT_LEN + 1.0),
+        ('Fl_Hc', -3.40, 4.00, 0.24, 0.48, 0.70, 4.14, CUT_LEN + 1.0),
+        ('Fl_Hd', 3.40, 4.00, 0.24, 0.50, 0.72, 4.02, CUT_LEN + 1.0),
+        ('Fl_He', 4.20, 3.70, 0.28, 0.58, 0.86, 4.10, CUT_LEN + 1.0),
+        ('Fl_Hf', 5.00, 4.05, 0.24, 0.48, 0.68, 4.20, CUT_LEN + 1.0),
+        ('Fl_Hg', -0.85, 3.48, 0.20, 0.48, 0.70, 4.10, CUT_LEN + 1.0),
+        ('Fl_Hh', 0.05, 3.42, 0.22, 0.52, 0.76, 4.22, CUT_LEN + 1.0),
+        ('Fl_Hi', 0.95, 3.48, 0.20, 0.46, 0.66, 4.30, CUT_LEN + 1.0),
+    ]
+    for i, (nm, x, y, z, w, h, tb, te) in enumerate(roof_flames + burst_flames + heap_flames):
+        add_flame(era, nm, (x, y, z), w, h, tb, t_end=te, seed=60 + i, cut_len=CUT_LEN)
+
+    # --- teardown: the three palace blocks collapse onto the bailey (podium untouched) ---
     for i, p in enumerate(palace_objs):
-        demolish(p, era, 4.5 + i * 0.18, dur_s=0.8)
-    # weather tower demolished slightly earlier
-    # (find it again via name for the demolish call)
-    wt = bpy.data.objects.get('MEIJI_WAR__WeatherTower')
-    if wt:
-        demolish(wt, era, 2.9, dur_s=0.7)
-    # burned remains + rubble on the honmaru ground
-    for i in range(6):
+        topple(p, era, 3.45 + i * 0.10, dur_s=0.55, tilt=(0.05, -0.05, 0.03)[i])
+
+    # --- charred remains of the palace (born under the burst flames) ---
+    burnt = []
+    for i, (x, y, w, d, h) in enumerate((
+            (-4.3, 4.35, 3.0, 1.7, 1.25), (4.3, 4.35, 3.0, 1.7, 1.25),
+            (0.0, 4.05, 3.2, 1.55, 0.95))):
+        gb = MB()
+        gb.box(-w / 2 + 0.1, w / 2 - 0.1, -d / 2 + 0.05, d / 2 - 0.05, 0.0, 0.26, 'charred')
+        gb.box(-w / 2 + 0.45, w / 2 - 0.55, -d / 2 + 0.15, d / 2 - 0.2, 0.26, 0.34, 'charred')
+        gb.box(-0.55, 0.35, -0.3, 0.25, 0.34, 0.5, 'charred')
+        gb.obox(-0.9, -0.35, 0.32, 1.2, 0.13, 0.1, 'charred', rot=0.32)
+        gb.obox(0.8, 0.2, 0.34, 1.0, 0.12, 0.1, 'charred', rot=-0.55)
+        gb.box(w / 2 - 0.5, w / 2 - 0.05, -0.35, 0.4, 0.0, 0.42, 'charred')
+        era.add(f'BurntPalace_{i}', gb, loc=(x, y, 0.0), rot_z=rng.uniform(-0.04, 0.04),
+                instant=False, birth=3.72 + i * 0.10, dur=0.36, style='grow_y')
+        burnt.append((x, y))
+
+    # rubble scattered over the bailey (kept off the podium)
+    for i in range(7):
         rmb = make_rubble_mb(seed=200 + i)
-        x = rng.uniform(-5, 5)
-        y = rng.uniform(3.0, 6.5)
-        era.add(f'Rubble_{i}', rmb, loc=(x, y, 0.02), rot_z=rng.uniform(0, 3),
-                instant=False, birth=5.2 + i * 0.15, dur=0.4, style='uniform')
-    gb = MB()
-    gb.box(-2.2, 2.2, -0.5, 0.5, 0.0, 0.35, 'charred')
-    era.add('BurntHall', gb, loc=(0.0, 3.9, 0.0), instant=False,
-            birth=5.0, dur=0.5, style='uniform')
+        x = rng.uniform(-6.0, 6.0)
+        y = rng.uniform(2.9, 5.15)
+        era.add(f'Rubble_{i}', rmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 3),
+                instant=False, birth=3.95 + i * 0.08, dur=0.32, style='grow_y')
+
+    # --- embers thrown out by the collapse ---
+    emb = random.Random(19450)
+    for i in range(18):
+        bx, by = burnt[i % 3]
+        x0 = bx + emb.uniform(-1.2, 1.2)
+        y0 = by + emb.uniform(-0.6, 0.5)
+        z0 = emb.uniform(0.8, 1.6)
+        dx = emb.uniform(-2.4, 2.4)
+        dy = emb.uniform(-2.6, -0.4)
+        apex = emb.uniform(0.7, 2.0)
+        z_end = emb.uniform(0.05, 0.9)
+        add_ember(era, f'Ember_{i:02d}', (x0, y0, z0), 3.50 + emb.uniform(0.0, 0.55),
+                  dx, dy, apex, z_end, emb.uniform(0.07, 0.13), flight=emb.uniform(0.9, 1.45), seed=i)
+    # slow sparks rising from the burning palace (during and after the collapse)
+    for i in range(18):
+        bx, by = burnt[i % 3]
+        if i < 8:
+            tb = emb.uniform(3.05, 3.9)
+            z0 = emb.uniform(1.2, 1.55); apex = emb.uniform(1.1, 2.2)
+        else:
+            tb = emb.uniform(4.3, 6.8)
+            z0 = emb.uniform(0.45, 0.7); apex = emb.uniform(1.5, 2.8)
+        add_ember(era, f'Spark_{i:02d}', (bx + emb.uniform(-1.1, 1.1), by - 0.2 + emb.uniform(-0.4, 0.3), z0),
+                  tb, emb.uniform(-0.7, 0.9), emb.uniform(-0.5, 0.3), apex, z0 + apex * 0.85,
+                  emb.uniform(0.055, 0.095), flight=emb.uniform(1.3, 1.8), seed=100 + i)
+
+    # --- smoke: roof fires -> burning palace -> three plumes rising over the ruins ---
+    srng = random.Random(19451)
+    puff_id = [0]
+
+    def puff(mat, x, y, z, tb, rise, dx, dy, s_end, life, squash=0.9):
+        i = puff_id[0]
+        puff_id[0] += 1
+        add_puff(era, f'Smoke_{i:02d}', mat, (x, y, z), tb, rise, (dx, dy), s_end,
+                 life=life, seed=700 + i, squash=squash, cut_len=CUT_LEN)
+
+    for (bx, by) in burnt:
+        # roof-fire smoke while the block still stands
+        tb = 3.08 + srng.uniform(0.0, 0.2)
+        while tb <= 3.55:
+            puff(('smoke_dark', 'smoke_pale')[srng.randint(0, 1)],
+                 bx + srng.uniform(-0.5, 0.5), by - 0.3 + srng.uniform(-0.2, 0.2),
+                 srng.uniform(1.3, 1.55), tb, srng.uniform(1.5, 2.0), srng.uniform(0.8, 1.2),
+                 srng.uniform(-0.5, -0.2), srng.uniform(0.8, 1.05), life=srng.uniform(2.2, 2.7), squash=0.82)
+            tb += srng.uniform(0.20, 0.26)
+        # main plume off the burning ruin to the end of the cut
+        tb = 3.98 + srng.uniform(0.0, 0.15)
+        while tb <= 6.92:
+            puff(('smoke_pale' if srng.random() < 0.36 else 'smoke_dark'),
+                 bx + srng.uniform(-0.55, 0.55), by - 0.35 + srng.uniform(-0.25, 0.25),
+                 srng.uniform(0.55, 0.85), tb, srng.uniform(2.5, 3.4), srng.uniform(0.9, 1.6),
+                 srng.uniform(-0.7, -0.3), srng.uniform(0.98, 1.38), life=2.8, squash=0.88)
+            tb += srng.uniform(0.20, 0.26)
+
     spots = []
-    for i in range(5):
-        spots.append((rng.uniform(-6, 6), rng.uniform(-1.0, 1.2)))
-    _people(era, rng, spots, birth0=5.6)
+    for i in range(6):
+        spots.append((rng.uniform(-6.0, 6.0), rng.uniform(-4.4, -2.8)))
+    _people(era, rng, spots, birth0=1.2)
     era.finalize()
     return era
 
 
 def build_present_final():
-    """Cut6: 1968 Higashi-Gyoen opens — same view as the prologue."""
+    """Cut6: 1968 Higashi-Gyoen opens — same garden as the prologue (shared layout, loop)."""
     fs, fe = KOKU_CUTS['PRESENT'][:2]
     era = bs.Era('PRESENT', '06_Present_Final', [(fs, fe)], cut_start_for_pops=fs)
-    rng = random.Random(2026)
-    era.add('Ground', ground_box_mb('park_grass'), instant=True)
-    for i, (cx, cy, w, d) in enumerate(((-6, -6.5, 8, 5), (5, -7.0, 9, 5),
-                                        (-1, -4.0, 10, 4), (8, -3.5, 5, 3))):
-        era.add(f'Lawn_{i}', lawn_patch_mb(cx, cy, w, d), instant=True)
-    pond = MB()
-    pond.box(-7.5, -3.5, -7.5, -4.5, 0.02, 0.05, 'pond_water')
-    pond.box(-8.0, -3.0, -8.0, -4.0, 0.02, 0.045, 'pond_water')
-    pond.box(-6.8, -4.2, -7.9, -5.9, 0.02, 0.05, 'pond_water')
-    era.add('Pond', pond, instant=False, birth=0.15, dur=0.6, style='grow_xy')
-    path = MB()
-    path.box(-1.2, 1.2, -9.5, -1.9, 0.03, 0.05, 'garden_path')
-    era.add('Path', path, instant=False, birth=0.2, dur=0.6, style='grow_y')
-    era.add('Moat', make_moat_mb(), instant=True)
-    era.add('Wall_F', make_ishigaki_mb(-6.8, 6.8, WALL_Y + 0.55, h=0.8),
-            instant=False, birth=0.1, dur=0.5, style='grow_x')
-    era.add('Wall_W', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, -6.95, 1),
-            instant=False, birth=0.15, dur=0.5, style='grow_y')
-    era.add('Wall_E', make_ishigaki_mb_side(WALL_Y + 0.55, 8.8, 6.95, -1),
-            instant=False, birth=0.2, dur=0.5, style='grow_y')
-    era.add('Tenshudai', make_tenshudai_mb(), loc=(TENSHU_POS[0], TENSHU_POS[1], 0.0), instant=False,
-            birth=0.4, dur=0.7, style='uniform')
-    for i in range(12):
-        x = rng.uniform(-11, 11)
-        y = rng.uniform(-9.5, 1.0)
-        if MOAT[2] - 0.5 < y < MOAT[3] + 0.5 and abs(x) < 10.5:
-            y = -3.0
-        tmb = bt.make_tree_tokyo_mb(leaf=('leaf_dark', 'leaf_mid', 'leaf_light')[i % 3],
-                                     trunk_h=rng.uniform(0.55, 0.85),
-                                     crown_r=rng.uniform(0.32, 0.48))
-        era.add(f'Tree_{i}', tmb, loc=(x, y, 0.03), rot_z=rng.uniform(0, 6.28),
-                instant=False, birth=0.5 + i * 0.12, dur=0.5, style='uniform')
-    for i, (x, y) in enumerate(((-6.0, 9.0), (6.0, 9.0), (-7.4, 4.4), (7.4, 4.4))):
-        era.add(f'Pine_{i}', make_pine_mb(), loc=(x, y, 0.02), rot_z=rng.uniform(0, 6.28),
-                instant=False, birth=0.8 + i * 0.1, dur=0.4, style='uniform')
-    for i, (x, y, w, d, h) in enumerate((
-            (-4.5, 11.5, 3.2, 1.8, 1.2), (4.8, 11.8, 3.6, 2.0, 1.3))):
-        bmb = make_palace_block_mb(w=w, d=d, h=h)
-        era.add(f'Palace_{i}', bmb, loc=(x, y, 0.02), rot_z=rng.uniform(-0.04, 0.04),
-                instant=False, birth=0.9 + i * 0.15, dur=0.6, style='uniform')
-    for i, (x, w, h) in enumerate(((-8.5, 2.2, 2.2), (8.0, 2.4, 2.6))):
-        bmb = bs.make_block_mb(w=w, d=1.8, h=h, wall=('bld_white', 'concrete_light')[i],
-                               win='window_cool', accent='roof_gray', floors=2,
-                               cols_s=2, cols_e=2, rng=random.Random(800 + i),
-                               shopfront=False, roofbox=True, sign=False, glass_band=False)
-        era.add(f'Office_{i}', bmb, loc=(x, 14.0, 0.02), rot_z=rng.uniform(-0.05, 0.05),
-                instant=False, birth=1.1 + i * 0.15, dur=0.6, style='uniform')
-    spots = []
-    for i in range(12):
-        x = rng.uniform(-10, 10)
-        y = rng.uniform(-9, -2.5)
-        spots.append((x, y))
-    _people(era, rng, spots, birth0=1.3)
+    _garden(era, random.Random(2026))
     era.finalize()
     return era
 

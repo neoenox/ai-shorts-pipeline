@@ -558,15 +558,15 @@ def draw_caption(img, text, special=False):
 def make_inlet_label():
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    box = (58, 1080, 520, 1198)
+    box = (58, 1178, 520, 1296)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
-    d.rectangle((82, 1100, 100, 1103), fill=GOLD)
-    draw_text(img, (82, 1108), '天守閣と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1154), '金の鯱を戴く、江戸城寛永天守の姿', get_font('sans', 22, 'Medium'), IVORY_SOFT,
+    d.rectangle((82, 1198, 100, 1201), fill=GOLD)
+    draw_text(img, (82, 1206), '天守閣と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1252), '金の鯱を戴く、江戸城寛永天守の姿', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
-    # leader line toward the keep
-    d.line((104, 1198, 240, 1244), fill=(218, 181, 112, 230), width=3)
-    d.ellipse((234, 1238, 248, 1252), outline=(218, 181, 112, 245), width=3)
+    # leader line from the card up to the keep base on the tenshudai
+    d.line((452, 1178, 452, 922), fill=(218, 181, 112, 230), width=3)
+    d.ellipse((442, 900, 462, 920), outline=(218, 181, 112, 245), width=3)
     return img
 
 
