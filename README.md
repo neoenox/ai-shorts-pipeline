@@ -71,6 +71,36 @@ Blender 4.5 LTS（Eevee Next）＋ Python だけで、40秒・1080×1920・30fps
   で実行し全PASS。
 - SHA-256：`61ca42a364ee2b6e67dd09da3ce2c045dc1cbfc999621025e78d54c7a8585606`
 
+## 第5弾：皇居「日本一の城に天守がない理由」（2026-12-31）
+
+同じパイプラインで制作した5本目のShorts。**`output/kokujo_shorts_1080x1920.mp4`**
+（40.000秒・1080×1920・30fps・H.264/AAC・-16.37 LUFS・-3.98 dBTP・12,817,943 bytes）。
+
+- テーマ：皇居＝旧江戸城。現在の緑あふれる庭園 → 1607年 江戸開府と天守（日本一の天守）→
+  1657年 明暦の大火で天守焼失 → 以後210年 天守台だけが残る → 明治〜1945年 宮殿の時代
+  （天守台に気象観測塔、空襲で焼失）→ 1968年 東御苑公開、の6カット。
+- 史実リサーチは `docs/kokujo_research.md`。台本は校閲メモ（「その後260年」→約210年、
+  「1607年の築城」→天守完成、「戦時中は宮殿が置かれ」→「その後は宮殿が置かれ」等）を反映。
+- 3Dシーンは `scripts/build_kokujo.py`（`build_shorts.py` の素材・Era・カメラ・レンダリング基盤を
+  再利用）。Blenderシーンは `output/kokujo_diorama.blend`。
+- カット境界：0–5.2 / 5.2–13.2 / 13.2–20.2 / 20.2–27.2 / 27.2–34.8 / 34.8–40.0 秒。
+  各境界に0.15秒の暗転ディップを `scripts/postprocess.py` の mux フィルタで合成（`enable` 付き fade）。
+- **Cut 3（1657 明暦の大火）の映像を全面改修**（`build_fire()` を書き直し、フレーム397–606の
+  210枚を再レンダリング）：
+  - 炎・火の粉・煙を専用マテリアル（`flame_a/b/c`, `ember`, `smoke_dark/pale`）と
+    専用メッシュ（`make_flame_mb`, `make_puff_mb`）で生成。AgXで脱色しない発光強度（0.9–2.4）。
+  - 天守は炎上 → 3.55秒で傾いて崩落（`topple`）→ 焼け跡の残骸（倒れた金の鯱つき `BurntTenshu`、
+    `BurntGoten`、`BurntYagura`、瓦礫5個）へ。御殿と左奥の櫓は倒壊し、火の粉18・上昇スパーク20・
+    立ちのぼる煙柱と側煙が残墟から上がる。
+  - Cut 2からは同一乱数（seed 1638）で城を `instant=True` 構築し、Cut 2最終フレームと連続する構図。
+  - Cut 1/2/4/5/6 は既存フレームを維持（Cut 4は更地からの再構築、Cut 5は旧火災表現のまま）。
+- フレーム：`output/frames_kokujo/`（全1200フレーム）。
+- プレビュー：`output/preview_kokujo_540p.mp4`。検証は `docs/validation_report.json`（17チェック全PASS）。
+- ナレーション原稿：`narration.txt`（コピー：`output/narration.txt`）。
+- SHA-256：`db708af1413dab92474cfb5cd1f28a9092bdd01ab0408187ffad3f8d9e25452d`
+
+---
+
 以下は新宿駅動画（v3.2）の詳細です。
 
 ---

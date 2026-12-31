@@ -13,38 +13,38 @@ import argparse, asyncio, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio', 'pieces')
 
-# Yokohama/Minato Mirai v2 (ChatGPT review applied): present industrial past
-# -> 1859 opening of a ~100-house village -> silk export + red-brick warehouse
-# -> 1923 quake + US military seizure -> postwar industrial waterfront ->
-# 1983 MM21 start + 1993 Landmark Tower -> present towers.
+# Kokujo / Imperial Palace (Edo-jo) v1: present Higashi-Gyoen garden ->
+# 1607/1623/1638 three tenshu -> 1657 Meireki fire -> 210 years without
+# tenshu until the Meiji Restoration -> 1882 weather tower + palace -> 1945
+# air raid -> 1968 Higashi-Gyoen opening.
 # Cut boundaries (s): 0-5.2 / 5.2-13.2 / 13.2-20.2 / 20.2-27.2 / 27.2-34.8 / 34.8-40.0
 CUTS = [
     ('cut1', 0.0, 5.2, [
-        ('c1a', '高層ビルが並ぶ、横浜・みなとみらい。', 65),
-        ('c1b', 'かつて造船所と貨物線路のあった場所です。', 75),
+        ('c1a', '皇居の緑あふれる庭園。', 70),
+        ('c1b', '実はここ、日本最大の城の跡地です。', 75),
     ], 0.14, 0.12),
     ('cut2', 5.2, 13.2, [
-        ('c2a', '1859年、横浜が開港。', 75),
-        ('c2b', '約100戸の小さな村でした。', 80),
-        ('c2c', '幕府は外国人を遠ざけるため、', 85),
-        ('c2d', '神奈川宿を避け、横浜を開港場に。', 90),
+        ('c2a', '1607年、江戸城に天守が完成します。', 75),
+        ('c2b', '天守は3度造られ、', 85),
+        ('c2c', '金の鯱を戴く日本一の天守に。', 85),
     ], 0.12, 0.18),
     ('cut3', 13.2, 20.2, [
-        ('c3a', '横浜は生糸などの輸出で発展。', 70),
-        ('c3b', '近代的な埠頭や倉庫が整備され、', 70),
-        ('c3c', '1911年、赤レンガ倉庫2号館が完成。', 75),
+        ('c3a', '1657年、明暦の大火。', 80),
+        ('c3b', '死者10万人の大火で天守は焼失。', 75),
     ], 0.12, 0.20),
     ('cut4', 20.2, 27.2, [
-        ('c4a', '1923年、震災で横浜港は壊滅的な被害に。', 70),
-        ('c4b', '終戦後、港湾施設の約9割が米軍に接収。', 75),
+        ('c4a', '幕府は街の復興を優先し、', 80),
+        ('c4b', '天守の再建を断念しました。', 80),
+        ('c4c', 'その後、天守は戻りませんでした。', 85),
     ], 0.12, 0.20),
     ('cut5', 27.2, 34.8, [
-        ('c5a', '高度成長期、造船所や貨物ヤード、港湾倉庫が。', 65),
-        ('c5b', '横浜の物流と工業を支える場所でした。', 65),
-    ], 0.14, 0.20),
+        ('c5a', '明治になると天守台に観測塔。', 75),
+        ('c5b', 'その後は宮殿が置かれ、', 80),
+        ('c5c', '1945年の空襲で焼け落ちました。', 80),
+    ], 0.12, 0.20),
     ('cut6', 34.8, 40.0, [
-        ('c6a', '1983年、再開発開始。', 95),
-        ('c6b', 'ランドマークタワー開業で街は一変。', 95),
+        ('c6a', '1968年、東御苑として公開。', 90),
+        ('c6b', 'いまも江戸城の記憶を伝える憩いの場です。', 85),
     ], 0.12, 0.14),
 ]
 

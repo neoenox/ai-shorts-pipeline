@@ -46,21 +46,21 @@ CUT_INFO = {
 }
 
 CAPTIONS = {
-    'c1a': '高層ビルが並ぶ、\n横浜・みなとみらい。',
-    'c1b': 'かつて造船所と貨物線路の\nあった場所です。',
-    'c2a': '1859年、横浜が開港。',
-    'c2b': '約100戸の小さな村でした。',
-    'c2c': '幕府は外国人を遠ざけるため、',
-    'c2d': '神奈川宿を避け、横浜を開港場に。',
-    'c3a': '横浜は生糸などの輸出で発展。',
-    'c3b': '近代的な埠頭や倉庫が整備され、',
-    'c3c': '1911年、赤レンガ倉庫2号館が完成。',
-    'c4a': '1923年、震災で横浜港は\n壊滅的な被害に。',
-    'c4b': '終戦後、港湾施設の約9割が\n米軍に接収。',
-    'c5a': '高度成長期、造船所や貨物ヤード、\n港湾倉庫が。',
-    'c5b': '横浜の物流と工業を支える場所でした。',
-    'c6a': '1983年、再開発開始。',
-    'c6b': 'ランドマークタワー開業で\n街は一変。',
+    'c1a': '皇居の緑あふれる庭園。',
+    'c1b': '実はここ、日本最大の城の\n跡地です。',
+    'c2a': '1607年、江戸城に天守が完成します。',
+    'c2b': '天守は3度造られ、',
+    'c2c': '金の鯱を戴く日本一の天守に。',
+    'c3a': '1657年、明暦の大火。',
+    'c3b': '死者10万人の大火で\n天守は焼失。',
+    'c4a': '幕府は街の復興を優先し、',
+    'c4b': '天守の再建を断念しました。',
+    'c4c': 'その後、天守は\n戻りませんでした。',
+    'c5a': '明治になると天守台に観測塔。',
+    'c5b': 'その後は宮殿が置かれ、',
+    'c5c': '1945年の空襲で焼け落ちました。',
+    'c6a': '1968年、東御苑として公開。',
+    'c6b': 'いまも江戸城の記憶を伝える\n憩いの場です。',
 }
 
 # Colours (RGBA)
@@ -387,7 +387,7 @@ def draw_brand(img, cut_no):
     """Top-left series mark. Cut 1 deliberately hides the place name."""
     d = ImageDraw.Draw(img)
     d.rectangle((64, 60, 108, 66), fill=GOLD)
-    label = '横浜みなとみらい' if cut_no == 1 else '港が街に変わるまで'
+    label = '皇居・江戸城' if cut_no == 1 else '天守のない城'
     draw_text(img, (122, 44), label, get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 160))
     if cut_no == 1:
         draw_text(img, (1016, 46), 'PROLOGUE', get_font('sans', 24, 'Bold'), GOLD, anchor='ra',
@@ -400,7 +400,7 @@ def draw_footer(img, cut_no):
         return
     txt = '※ 模型は模式表現です'
     if cut_no == 6:
-        txt = '※ 模型は模式表現です。史実：横浜市・神奈川県 ほか公開資料'
+        txt = '※ 模型は模式表現です。史実：宮内庁・国立国会図書館ほか公開資料'
         draw_text(img, (W // 2, 1752), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
@@ -468,20 +468,20 @@ def make_title_card():
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     add_scrims(img, top_h=620, top_alpha=210, bottom_start=1230, bottom_alpha=238, top_solid=340)
     draw_brand(img, 1)
-    rounded_card(img, (44, 138, 844, 668), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
+    rounded_card(img, (44, 138, 1016, 668), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
     d = ImageDraw.Draw(img)
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
-    title = 'みなとみらい。\n港の仕事場が街になった理由'
+    title = '皇居。\n日本一の城に天守がない理由'
     draw_text(img, (78, 208), title, get_font('serif', 68, 'Bold'), IVORY, spacing=14, line_spacing=4,
               shadow=(0, 6, 12, 200))
     d.rectangle((84, 484, 300, 487), fill=GOLD)
-    draw_text(img, (84, 504), 'この場所には、かつて造船所と貨物線路があった。',
+    draw_text(img, (84, 504), '緑あふれる庭園は、日本最大の城の跡地。',
               get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 566), 'FROM SHIPYARD TO SKYLINE', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 566), 'THE CASTLE WITHOUT A KEEP', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 616), '開港の村から高層ビルまで、160年の変貌',
+    draw_text(img, (84, 616), '1607年の天守完成から東御苑開園まで、360余年の物語',
               get_font('sans', 24, 'Bold'), GOLD_SOFT, shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
@@ -494,39 +494,40 @@ def make_ui(cut_no):
     add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '1859 ｜ 横浜開港', '小さな村の開港場', '約100戸の村が選ばれた\n神奈川宿を避け外国人を遠ざけるため',
-                        '', era_size=74,
+        draw_era_header(img, '江戸時代 ｜ 天守の全盛', '日本一の天守', '1607年 天守完成、3度造られ\n金の鯱を戴く寛永天守',
+                        '', era_size=78,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
-        draw_era_header(img, '明治–大正 ｜ 生糸貿易', '港湾の整備', '生糸輸出で発展\n埠頭・倉庫が整い1911年赤レンガ倉庫完成',
-                        '', era_size=72, era_is_japanese=True, sub_size=30)
+        draw_era_header(img, '1657 ｜ 明暦の大火', '天守焼失', '死者約10万人の大火\n防火の銅板も破られた',
+                        '', era_size=80, era_is_japanese=True, sub_size=30)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '1923–1945 ｜ 震災と接収', '壊滅と占領', '関東大震災で港湾は壊滅\n終戦後 米軍に港湾施設の約9割が接収',
-                        '', era_size=68,
+        draw_era_header(img, '以後210年 ｜ 再建されず', '天守台だけが残る', '幕府は街の復興を優先\n天守は二度と建てられなかった',
+                        '', era_size=66,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '高度成長 ｜ 工業港', '物流と工業の港', '造船所・貨物ヤード・港湾倉庫\n横浜の物流と工業を支えた',
-                        '', era_size=72, era_is_japanese=True, sub_size=30)
+        draw_era_header(img, '明治–1945 ｜ 観測塔と空襲', '宮殿の時代', '天守台に気象観測塔\n1945年 空襲で宮殿焼失',
+                        '', era_size=70,
+                        era_is_japanese=True, sub_size=30)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
-        draw_text(img, (x, y), 'PRESENT ｜ 現在', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), '港が街に変わる', get_font('serif', 84, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (1016, 56), 'MM21', get_font('sans', 26, 'Bold'), GOLD_SOFT,
+        draw_text(img, (x, y), '1968 ｜ 東御苑開園', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+        draw_text(img, (x, y + 32), '天守のない城の記憶', get_font('serif', 84, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (1016, 56), 'HIGASHI-GYOEN', get_font('sans', 26, 'Bold'), GOLD_SOFT,
                   anchor='ra', shadow=(0, 3, 6, 170))
         sy = y + 32 + int(84 * 1.30) + 8
-        draw_text(img, (x, sy), '1983年 再開発開始、1993年 ランドマークタワー開業',
+        draw_text(img, (x, sy), '池と雑木林の日本庭園が、江戸城の跡地に',
                   get_font('serif', 30, 'SemiBold'), IVORY, shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 54), '造船所と貨物線路のあった場所に高層ビル',
+        draw_text(img, (x, sy + 54), '天守閣は復元されず、石垣と櫓が語る江戸の記憶',
                   get_font('sans', 24, 'Medium'), MUTED, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, sy + 100), '港の仕事場は、横浜の顔になった',
+        draw_text(img, (x, sy + 100), '都会の真ん中の、静かな城跡公園',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
         draw_footer(img, 6)
     return img
@@ -560,10 +561,10 @@ def make_inlet_label():
     box = (58, 1080, 520, 1198)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
     d.rectangle((82, 1100, 100, 1103), fill=GOLD)
-    draw_text(img, (82, 1108), '港湾倉庫と赤レンガ倉庫（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1154), '生糸貿易を支えた近代的な港湾施設', get_font('sans', 22, 'Medium'), IVORY_SOFT,
+    draw_text(img, (82, 1108), '天守閣と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1154), '金の鯱を戴く、江戸城寛永天守の姿', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
-    # leader line toward the warehouse row
+    # leader line toward the keep
     d.line((104, 1198, 240, 1244), fill=(218, 181, 112, 230), width=3)
     d.ellipse((234, 1238, 248, 1252), outline=(218, 181, 112, 245), width=3)
     return img
@@ -629,12 +630,17 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
     add_overlay(OVER / 'ui_cut4.png', 20.2, 27.2, 'v4')
     add_overlay(OVER / 'ui_cut5.png', 27.2, 34.8, 'v5')
     add_overlay(OVER / 'ui_cut6.png', 34.8, 40.0, 'v6')
-    # port label: shown during the Meiji warehouse cut
-    add_overlay(OVER / 'label_inlet.png', 14.6, 19.6, 'v7', enable_expr="between(t,14.6,19.599)")
+    # tenshu label: shown during the Edo glory cut
+    add_overlay(OVER / 'label_inlet.png', 6.6, 11.6, 'v7', enable_expr="between(t,6.6,11.599)")
     # subtitles, exactly on narration windows
     for c in timing['captions']:
         add_overlay(OVER / f"sub_{c['id']}.png", c['start'], c['end'], f"vsub_{c['id']}")
-    fc.append(f'[{cur}]format=yuv420p[vout]')
+    # short dip-to-black at every era boundary (0.15 s, centred on the cut)
+    fades = []
+    for b in (5.2, 13.2, 20.2, 27.2, 34.8):
+        fades.append(f"fade=t=out:st={b - 0.075:.3f}:d=0.075:color=black:enable='between(t,{b - 0.075:.3f},{b:.3f})'")
+        fades.append(f"fade=t=in:st={b:.3f}:d=0.075:color=black:enable='between(t,{b:.3f},{b + 0.075:.3f})'")
+    fc.append(f'[{cur}]' + ','.join(fades) + ',format=yuv420p[vout]')
     fg = ';'.join(fc)
     filter_path = OUT / 'ffmpeg_filter_graph.txt'
     filter_path.parent.mkdir(exist_ok=True)
@@ -644,7 +650,7 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-r', '30',
         '-profile:v', 'high', '-level', '4.2', '-movflags', '+faststart',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-        '-t', '40.0', '-metadata', 'title=みなとみらい　港の仕事場が街になった理由【3Dジオラマ】',
+        '-t', '40.0', '-metadata', 'title=皇居　日本一の城に天守がない理由【3Dジオラマ】',
         '-metadata', 'comment=Procedural Blender 4.5 diorama; history sources in README/sources_and_credits.txt',
         str(out_path)]
     print('[mux] ffmpeg inputs:', len(inputs) // 2, 'overlay windows:', ov_idx - 2)
@@ -655,8 +661,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['audio', 'overlays', 'mux', 'all'], default='all')
-    ap.add_argument('--frames-dir', default=str(OUT / 'frames_yokohama'))
-    ap.add_argument('--out', default=str(OUT / 'yokohama_shorts_1080x1920.mp4'))
+    ap.add_argument('--frames-dir', default=str(OUT / 'frames_kokujo'))
+    ap.add_argument('--out', default=str(OUT / 'kokujo_shorts_1080x1920.mp4'))
     ap.add_argument('--res', default='1080x1920')
     ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='slow')
