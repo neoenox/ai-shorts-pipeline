@@ -1,13 +1,13 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 postprocess.py -- narration assembly, subtitles, designed overlays, ambient BGM,
-and final H.264/AAC mux for the Yokohama Minato Mirai Shorts project.
+and final H.264/AAC mux for the Tokyo Station Shorts project (ep.06).
 
 Stages (default: all):
   python scripts/postprocess.py --stage audio      # narration.wav, subtitles.srt, bgm.wav, timings
   python scripts/postprocess.py --stage overlays   # 1080x1920 RGBA overlay PNGs
-  python scripts/postprocess.py --stage mux --frames-dir output/frames_final --out output/shinjuku_shorts_1080x1920.mp4
-  python scripts/postprocess.py --stage all --frames-dir output/frames_final --out output/shinjuku_shorts_1080x1920.mp4
+  python scripts/postprocess.py --stage mux --frames-dir output/frames_tokyoeki --out output/tokyoeki_shorts_1080x1920.mp4
+  python scripts/postprocess.py --stage all --frames-dir output/frames_tokyoeki --out output/tokyoeki_shorts_1080x1920.mp4
 
 All text is composited here in post-production; no Japanese text exists in the
 3D scene. Input frames are expected as frame_0001.png ... frame_1200.png (30 fps).
@@ -46,21 +46,22 @@ CUT_INFO = {
 }
 
 CAPTIONS = {
-    'c1a': '皇居の緑あふれる庭園。',
-    'c1b': '実はここ、日本最大の城の\n跡地です。',
-    'c2a': '1607年、江戸城に天守が完成します。',
-    'c2b': '天守は3度造られ、',
-    'c2c': '金の鯱を戴く日本一の天守に。',
-    'c3a': '1657年、明暦の大火。',
-    'c3b': '死者10万人の大火で\n天守は焼失。',
-    'c4a': '幕府は街の復興を優先し、',
-    'c4b': '天守の再建を断念しました。',
-    'c4c': 'その後、天守は\n戻りませんでした。',
-    'c5a': '明治になると天守台に観測塔。',
-    'c5b': 'その後は宮殿が置かれ、',
-    'c5c': '1945年の空襲で焼け落ちました。',
-    'c6a': '1968年、東御苑として公開。',
-    'c6b': 'いまも江戸城の記憶を伝える\n憩いの場です。',
+    'c1a': 'この赤レンガの駅舎。',
+    'c1b': '実は、二度生まれた\n姿です。',
+    'c2a': '1914年、\n東京駅が開業。',
+    'c2b': '設計は辰野金吾。',
+    'c2c': '鉄骨レンガの3階建てに、\n南北のドーム。',
+    'c3a': '1945年5月、空襲で',
+    'c3b': '3階とドームが焼け落ち、',
+    'c3c': '2階建てで復旧しました。',
+    'c4a': '1964年、東海道新幹線が開業。',
+    'c4b': '東京駅は、その起点に。',
+    'c4c': '丸の内は高層ビル街へ。',
+    'c5a': '2007年、復原工事が始まり、',
+    'c5b': '2012年、赤レンガとドームが',
+    'c5c': 'よみがえりました。',
+    'c6a': '二度生まれた赤レンガの\n駅舎は、',
+    'c6b': '今も東京の玄関口です。',
 }
 
 # Colours (RGBA)
@@ -387,7 +388,7 @@ def draw_brand(img, cut_no):
     """Top-left series mark. Cut 1 deliberately hides the place name."""
     d = ImageDraw.Draw(img)
     d.rectangle((64, 60, 108, 66), fill=GOLD)
-    label = '皇居・江戸城' if cut_no == 1 else '天守のない城'
+    label = '東京駅・丸の内駅舎' if cut_no == 1 else '二度生まれた駅舎'
     draw_text(img, (122, 44), label, get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 160))
     if cut_no == 1:
         draw_text(img, (1016, 46), 'PROLOGUE', get_font('sans', 24, 'Bold'), GOLD, anchor='ra',
@@ -400,7 +401,7 @@ def draw_footer(img, cut_no):
         return
     txt = '※ 模型は模式表現です'
     if cut_no == 6:
-        txt = '※ 模型は模式表現です。史実：宮内庁・国立国会図書館ほか公開資料'
+        txt = '※ 模型は模式表現です。史実：JR東日本・東京ステーションシティほか公開資料'
         draw_text(img, (W // 2, 1552), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
@@ -449,39 +450,42 @@ def wrap_japanese(text, max_chars):
         out.append(cur)
     return out
 
-def overlay_cut2_legend(img):
-    rounded_card(img, (56, 430, 640, 640), radius=20, fill=(9, 16, 20, 202))
+def make_legend_1964():
+    """Cut 4 legend card: the 1964 Marunouchi town, drawn over the skyline."""
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    rounded_card(img, (56, 426, 668, 664), radius=20, fill=(9, 16, 20, 208))
     d = ImageDraw.Draw(img)
-    draw_text(img, (80, 448), '戦後の街並み（模式）', get_font('sans', 23, 'Bold'), GOLD, shadow=(0, 2, 4, 130))
-    rows = [(ORANGE, '露店・闇市の店'), (BLUE, 'ガード下の移転先'), (MAGENTA, '高架（鉄道）')]
-    y = 494
+    draw_text(img, (80, 444), '1964年の丸の内（模式）', get_font('sans', 23, 'Bold'), GOLD, shadow=(0, 2, 4, 130))
+    rows = [(ORANGE, '東海道新幹線 0系（高架）'), (MAGENTA, '在来線ホーム'), (BLUE, '高層ビル街')]
+    y = 490
     for col, label in rows:
         d.rounded_rectangle((82, y + 8, 106, y + 32), radius=5, fill=col)
         draw_text(img, (124, y), label, get_font('sans', 29, 'SemiBold'), IVORY, shadow=(0, 2, 5, 150))
-        y += 46
-    draw_text(img, (80, 604), '※ 配置・建物は模式表現です',
+        y += 42
+    draw_text(img, (80, 616), '※ 配置・建物は模式表現です',
               get_font('sans', 19, 'Medium'), MUTED, shadow=(0, 2, 4, 130))
+    return img
 
 
 def make_title_card():
-    """Cut 1 (0.0-5.2 s): prologue over the present-day Tokyo waterfront."""
+    """Cut 1 (0.0-5.2 s): prologue over the present-day red-brick station."""
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     add_scrims(img, top_h=620, top_alpha=210, bottom_start=1230, bottom_alpha=238, top_solid=340)
     draw_brand(img, 1)
-    rounded_card(img, (44, 138, 1016, 668), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
+    rounded_card(img, (44, 138, 1016, 600), radius=26, fill=(9, 16, 20, 214), outline=(218, 181, 112, 138), width=2)
     d = ImageDraw.Draw(img)
     d.rectangle((84, 170, 132, 175), fill=GOLD)
     draw_text(img, (146, 154), '歴史ドキュメンタリー・ショート', get_font('sans', 24, 'Bold'), GOLD,
               shadow=(0, 2, 4, 140))
-    title = '皇居。\n日本一の城に天守がない理由'
-    draw_text(img, (78, 208), title, get_font('serif', 68, 'Bold'), IVORY, spacing=14, line_spacing=4,
+    title = '東京駅。\n赤レンガ駅舎が2度生まれた理由'
+    draw_text(img, (78, 204), title, get_font('serif', 58, 'Bold'), IVORY, spacing=12, line_spacing=6,
               shadow=(0, 6, 12, 200))
-    d.rectangle((84, 484, 300, 487), fill=GOLD)
-    draw_text(img, (84, 504), '緑あふれる庭園は、日本最大の城の跡地。',
+    d.rectangle((84, 390, 300, 393), fill=GOLD)
+    draw_text(img, (84, 406), '赤レンガとドームは、二度よみがえった。',
               get_font('serif', 30, 'SemiBold'), IVORY_SOFT, shadow=(0, 3, 6, 180))
-    draw_text(img, (84, 566), 'THE CASTLE WITHOUT A KEEP', get_font('sans', 19, 'SemiBold'),
+    draw_text(img, (84, 466), 'THE STATION THAT WAS BORN TWICE', get_font('sans', 19, 'SemiBold'),
               (210, 214, 207, 230), shadow=(0, 2, 4, 140))
-    draw_text(img, (84, 616), '1607年の天守完成から東御苑開園まで、360余年の物語',
+    draw_text(img, (84, 512), '1914年開業から2012年グランドオープンまで、100年の物語',
               get_font('sans', 24, 'Bold'), GOLD_SOFT, shadow=(0, 2, 4, 140))
     draw_footer(img, 1)
     return img
@@ -491,43 +495,47 @@ def make_ui(cut_no):
     if cut_no == 1:
         return make_title_card()
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    add_scrims(img)
+    if cut_no == 6:
+        add_scrims(img, top_h=640, top_alpha=238, top_solid=430)
+    else:
+        add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '江戸時代 ｜ 天守の全盛', '日本一の天守', '1607年 天守完成、のち1623・1638年に再建\n金の鯱を戴く寛永天守',
-                        '', era_size=78,
+        draw_era_header(img, '1914 ｜ 開業', '赤レンガの駅舎', '1914年12月20日 開業\n設計：辰野金吾',
+                        '鉄骨レンガ造・地上3階\n長さ約335m、高さ約45m\n南北2つのドームとランタン', era_size=84,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 2)
     elif cut_no == 3:
         draw_brand(img, 3)
-        draw_era_header(img, '1657 ｜ 明暦の大火', '天守焼失', '死者約10万人の大火\n防火の銅板も破られた',
-                        '', era_size=80, era_is_japanese=True, sub_size=30)
+        draw_era_header(img, '1945 ｜ 空襲', '焼け落ちたドーム', '1945年5月 山手大空襲\n3階とドームが焼失',
+                        '終戦後、1947年3月に\n2階建て・八角屋根で応急復旧', era_size=78,
+                        era_is_japanese=True, sub_size=30)
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '以後210年 ｜ 再建されず', '天守台だけが残る', '1658年 天守台が完成（加賀藩が寄進）\n幕府は街の復興を優先\n天守は二度と建てられなかった',
-                        '', era_size=66,
+        draw_era_header(img, '1964 ｜ 新幹線開業', '東京駅は起点に', '1964年10月1日 東海道新幹線開業\n0系電車が東京駅を発車',
+                        '丸の内は高層ビル街へ\n2階建ての駅舎が長く続いた', era_size=80,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '明治–1945 ｜ 観測塔と空襲', '宮殿の時代', '天守台に気象観測塔\n1945年 空襲で宮殿焼失',
-                        '', era_size=70,
+        draw_era_header(img, '2007–2012 ｜ 復原工事', 'よみがえった駅舎', '2007年 保存・復原工事に着手\n2012年10月1日 グランドオープン',
+                        '「復元」ではなく「復原」\n当時の姿に戻すのではなく、\n歴史を読み解き、価値をよみがえらせる', era_size=78,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 5)
     elif cut_no == 6:
         draw_brand(img, 6)
         x = 64; y = 132
-        draw_text(img, (x, y), '1968 ｜ 東御苑開園', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, y + 32), '天守のない城の記憶', get_font('serif', 84, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
-        draw_text(img, (1016, 56), 'HIGASHI-GYOEN', get_font('sans', 26, 'Bold'), GOLD_SOFT,
+        draw_text(img, (x, y), '2012 ｜ グランドオープン', get_font('sans', 25, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+        draw_text(img, (x, y + 32), '二度生まれた駅舎', get_font('serif', 84, 'Bold'), IVORY, shadow=(0, 5, 10, 190))
+        draw_text(img, (1016, 56), 'TOKYO STATION', get_font('sans', 26, 'Bold'), GOLD_SOFT,
                   anchor='ra', shadow=(0, 3, 6, 170))
         sy = y + 32 + int(84 * 1.30) + 8
-        draw_text(img, (x, sy), '池と雑木林の日本庭園が、江戸城の跡地に',
+        draw_text(img, (x, sy), '赤レンガとドームが、今も東京の玄関口に',
                   get_font('serif', 30, 'SemiBold'), IVORY, shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 54), '天守は復元されず、石垣と櫓が語る江戸の記憶',
+        draw_text(img, (x, sy + 54), '1914年 開業 ／ 1945年 空襲 ／ 2012年 復原',
                   get_font('sans', 24, 'Medium'), MUTED, shadow=(0, 3, 6, 170))
-        draw_text(img, (x, sy + 100), '都会の真ん中の、静かな城跡公園',
+        draw_text(img, (x, sy + 100), '100年をかけて、二度生まれた駅舎',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
         draw_footer(img, 6)
     return img
@@ -555,21 +563,6 @@ def draw_caption(img, text, special=False):
                   stroke_fill=(7, 12, 16, 225), shadow=(0, 5, 9, 210))
 
 
-def make_inlet_label():
-    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    box = (58, 1178, 520, 1296)
-    rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
-    d.rectangle((82, 1198, 100, 1201), fill=GOLD)
-    draw_text(img, (82, 1206), '天守と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
-    draw_text(img, (82, 1252), '金の鯱を戴く、江戸城寛永天守の姿', get_font('sans', 22, 'Medium'), IVORY_SOFT,
-              shadow=(0, 2, 4, 140))
-    # leader line from the card up to the keep base on the tenshudai
-    d.line((452, 1178, 452, 922), fill=(218, 181, 112, 230), width=3)
-    d.ellipse((442, 900, 462, 920), outline=(218, 181, 112, 245), width=3)
-    return img
-
-
 def build_overlays():
     OVER.mkdir(exist_ok=True)
     uis = {}
@@ -579,7 +572,7 @@ def build_overlays():
         img.save(p)
         uis[f'cut{cno}'] = p
     title = make_title_card(); title.save(OVER / 'ui_cut1_title.png')
-    ug = make_inlet_label(); ug.save(OVER / 'label_inlet.png')
+    ug = make_legend_1964(); ug.save(OVER / 'legend_1964.png')
     # captions: rendered later from timing json (needs audio stage)
     timing = json.loads((AUDIO / 'narration_timing.json').read_text(encoding='utf-8'))
     for c in timing['captions']:
@@ -623,15 +616,15 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         cur = label
         ov_idx += 1
 
-    # UI per cut (Cut 1 is the prologue title card over the 1945 ruins)
+    # UI per cut (Cut 1 is the prologue title card over the present-day station)
     add_overlay(OVER / 'ui_cut1_title.png', 0.0, 5.2, 'v1')
     add_overlay(OVER / 'ui_cut2.png', 5.2, 13.2, 'v2')
     add_overlay(OVER / 'ui_cut3.png', 13.2, 20.2, 'v3')
     add_overlay(OVER / 'ui_cut4.png', 20.2, 27.2, 'v4')
     add_overlay(OVER / 'ui_cut5.png', 27.2, 34.8, 'v5')
     add_overlay(OVER / 'ui_cut6.png', 34.8, 40.0, 'v6')
-    # tenshu label: shown during the Edo glory cut
-    add_overlay(OVER / 'label_inlet.png', 6.6, 11.6, 'v7', enable_expr="between(t,6.6,11.599)")
+    # 1964 legend: shown during the Shinkansen / mid-rise cut
+    add_overlay(OVER / 'legend_1964.png', 20.9, 26.8, 'v7')
     # subtitles, exactly on narration windows
     for c in timing['captions']:
         add_overlay(OVER / f"sub_{c['id']}.png", c['start'], c['end'], f"vsub_{c['id']}")
@@ -650,7 +643,7 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         '-c:v', 'libx264', '-preset', preset, '-crf', str(crf), '-pix_fmt', 'yuv420p', '-r', '30',
         '-profile:v', 'high', '-level', '4.2', '-movflags', '+faststart',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-        '-t', '40.0', '-metadata', 'title=皇居　日本一の城に天守がない理由【3Dジオラマ】',
+        '-t', '40.0', '-metadata', 'title=東京駅　赤レンガ駅舎が2度生まれた理由【3Dジオラマ】',
         '-metadata', 'comment=Procedural Blender 4.5 diorama; history sources in README/sources_and_credits.txt',
         str(out_path)]
     print('[mux] ffmpeg inputs:', len(inputs) // 2, 'overlay windows:', ov_idx - 2)
@@ -661,8 +654,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--stage', choices=['audio', 'overlays', 'mux', 'all'], default='all')
-    ap.add_argument('--frames-dir', default=str(OUT / 'frames_kokujo'))
-    ap.add_argument('--out', default=str(OUT / 'kokujo_shorts_1080x1920.mp4'))
+    ap.add_argument('--frames-dir', default=str(OUT / 'frames_tokyoeki'))
+    ap.add_argument('--out', default=str(OUT / 'tokyoeki_shorts_1080x1920.mp4'))
     ap.add_argument('--res', default='1080x1920')
     ap.add_argument('--crf', type=int, default=17)
     ap.add_argument('--preset', default='slow')

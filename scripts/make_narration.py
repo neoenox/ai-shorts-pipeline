@@ -13,38 +13,39 @@ import argparse, asyncio, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio', 'pieces')
 
-# Kokujo / Imperial Palace (Edo-jo) v1: present Higashi-Gyoen garden ->
-# 1607/1623/1638 three tenshu -> 1657 Meireki fire -> 210 years without
-# tenshu until the Meiji Restoration -> 1882 weather tower + palace -> 1945
-# air raid -> 1968 Higashi-Gyoen opening.
+# Tokyo Station red-brick building ("twice-born station"): present -> 1914
+# opening by Tatsuno Kingo -> 1945 air raid burns the 3rd floor and domes ->
+# 1964 Tokaido Shinkansen opens, Marunouchi grows into high-rises -> 2007-2012
+# restoration (fukugen) -> present, the gateway of Tokyo.
 # Cut boundaries (s): 0-5.2 / 5.2-13.2 / 13.2-20.2 / 20.2-27.2 / 27.2-34.8 / 34.8-40.0
 CUTS = [
     ('cut1', 0.0, 5.2, [
-        ('c1a', '皇居の緑あふれる庭園。', 70),
-        ('c1b', '実はここ、日本最大の城の跡地です。', 75),
+        ('c1a', 'この赤レンガの駅舎。', 80),
+        ('c1b', '実は、二度生まれた姿です。', 82),
     ], 0.14, 0.12),
     ('cut2', 5.2, 13.2, [
-        ('c2a', '1607年、江戸城に天守が完成します。', 75),
-        ('c2b', '天守は3度造られ、', 85),
-        ('c2c', '金の鯱を戴く日本一の天守に。', 85),
-    ], 0.12, 0.18),
+        ('c2a', '1914年、東京駅が開業。', 78),
+        ('c2b', '設計は辰野金吾。', 84),
+        ('c2c', '鉄骨レンガの3階建てに、南北のドーム。', 86),
+    ], 0.12, 0.14),
     ('cut3', 13.2, 20.2, [
-        ('c3a', '1657年、明暦の大火。', 80),
-        ('c3b', '死者10万人の大火で天守は焼失。', 75),
-    ], 0.12, 0.20),
+        ('c3a', '1945年5月、空襲で', 84),
+        ('c3b', '3階とドームが焼け落ち、', 86),
+        ('c3c', '2階建てで復旧しました。', 84),
+    ], 0.10, 0.14),
     ('cut4', 20.2, 27.2, [
-        ('c4a', '幕府は街の復興を優先し、', 80),
-        ('c4b', '天守の再建を断念しました。', 80),
-        ('c4c', 'その後、天守は戻りませんでした。', 85),
-    ], 0.12, 0.20),
+        ('c4a', '1964年、東海道新幹線が開業。', 82),
+        ('c4b', '東京駅は、その起点に。', 84),
+        ('c4c', '丸の内は高層ビル街へ。', 84),
+    ], 0.10, 0.14),
     ('cut5', 27.2, 34.8, [
-        ('c5a', '明治になると天守台に観測塔。', 75),
-        ('c5b', 'その後は宮殿が置かれ、', 80),
-        ('c5c', '1945年の空襲で焼け落ちました。', 80),
-    ], 0.12, 0.20),
+        ('c5a', '2007年、復原工事が始まり、', 82),
+        ('c5b', '2012年、赤レンガとドームが', 84),
+        ('c5c', 'よみがえりました。', 78),
+    ], 0.12, 0.14),
     ('cut6', 34.8, 40.0, [
-        ('c6a', '1968年、東御苑として公開。', 90),
-        ('c6b', 'いまも江戸城の記憶を伝える憩いの場です。', 85),
+        ('c6a', '二度生まれた赤レンガの駅舎は、', 88),
+        ('c6b', '今も東京の玄関口です。', 86),
     ], 0.12, 0.14),
 ]
 
