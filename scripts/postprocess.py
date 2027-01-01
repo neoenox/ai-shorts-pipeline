@@ -299,7 +299,7 @@ def build_mix():
          '-i', str(AUDIO / 'narration.wav'), '-i', str(AUDIO / 'bgm.wav'),
          '-filter_complex',
          '[0:a]aformat=channel_layouts=stereo,volume=1.0[n];'
-         '[1:a]aformat=channel_layouts=stereo,volume=0.30[b];'
+         '[1:a]aformat=channel_layouts=stereo,volume=0.24[b];'
          '[n][b]amix=inputs=2:duration=longest:normalize=0,atrim=0:40.0,asetpts=PTS-STARTPTS,'
          'loudnorm=I=-15.5:TP=-1.5:LRA=11:print_format=summary[m]',
          '-map', '[m]', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', str(AUDIO / 'mix.wav')])
@@ -401,10 +401,10 @@ def draw_footer(img, cut_no):
     txt = '※ 模型は模式表現です'
     if cut_no == 6:
         txt = '※ 模型は模式表現です。史実：宮内庁・国立国会図書館ほか公開資料'
-        draw_text(img, (W // 2, 1752), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
+        draw_text(img, (W // 2, 1552), txt, get_font('sans', 19, 'Medium'), (222, 228, 226, 195), anchor='ma',
                   shadow=(0, 2, 4, 150))
     else:
-        draw_text(img, (W // 2, 1748), txt, get_font('sans', 22, 'Medium'), (222, 228, 226, 190), anchor='ma',
+        draw_text(img, (W // 2, 1548), txt, get_font('sans', 22, 'Medium'), (222, 228, 226, 190), anchor='ma',
                   shadow=(0, 2, 4, 150))
 
 
@@ -494,7 +494,7 @@ def make_ui(cut_no):
     add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '江戸時代 ｜ 天守の全盛', '日本一の天守', '1607年 天守完成、3度造られ\n金の鯱を戴く寛永天守',
+        draw_era_header(img, '江戸時代 ｜ 天守の全盛', '日本一の天守', '1607年 天守完成、のち1623・1638年に再建\n金の鯱を戴く寛永天守',
                         '', era_size=78,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 2)
@@ -505,7 +505,7 @@ def make_ui(cut_no):
         draw_footer(img, 3)
     elif cut_no == 4:
         draw_brand(img, 4)
-        draw_era_header(img, '以後210年 ｜ 再建されず', '天守台だけが残る', '幕府は街の復興を優先\n天守は二度と建てられなかった',
+        draw_era_header(img, '以後210年 ｜ 再建されず', '天守台だけが残る', '1658年 天守台が完成（加賀藩が寄進）\n幕府は街の復興を優先\n天守は二度と建てられなかった',
                         '', era_size=66,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 4)
@@ -525,7 +525,7 @@ def make_ui(cut_no):
         sy = y + 32 + int(84 * 1.30) + 8
         draw_text(img, (x, sy), '池と雑木林の日本庭園が、江戸城の跡地に',
                   get_font('serif', 30, 'SemiBold'), IVORY, shadow=(0, 4, 8, 190))
-        draw_text(img, (x, sy + 54), '天守閣は復元されず、石垣と櫓が語る江戸の記憶',
+        draw_text(img, (x, sy + 54), '天守は復元されず、石垣と櫓が語る江戸の記憶',
                   get_font('sans', 24, 'Medium'), MUTED, shadow=(0, 3, 6, 170))
         draw_text(img, (x, sy + 100), '都会の真ん中の、静かな城跡公園',
                   get_font('sans', 26, 'SemiBold'), GOLD_SOFT, shadow=(0, 3, 6, 170))
@@ -546,7 +546,7 @@ def draw_caption(img, text, special=False):
     fnt = get_font('sans', size, 'Bold')
     line_h = int(size * 1.34)
     total_h = line_h * len(lines)
-    cy = 1480
+    cy = 1404
     y0 = cy - total_h / 2
     d = ImageDraw.Draw(img)
     d.rectangle((W // 2 - 27, y0 - 26, W // 2 + 27, y0 - 22), fill=GOLD)
@@ -561,7 +561,7 @@ def make_inlet_label():
     box = (58, 1178, 520, 1296)
     rounded_card(img, box, radius=18, fill=(8, 15, 19, 214), outline=(218, 181, 112, 180), width=2)
     d.rectangle((82, 1198, 100, 1201), fill=GOLD)
-    draw_text(img, (82, 1206), '天守閣と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
+    draw_text(img, (82, 1206), '天守と天守台（模式）', get_font('sans', 30, 'Bold'), GOLD, shadow=(0, 3, 6, 170))
     draw_text(img, (82, 1252), '金の鯱を戴く、江戸城寛永天守の姿', get_font('sans', 22, 'Medium'), IVORY_SOFT,
               shadow=(0, 2, 4, 140))
     # leader line from the card up to the keep base on the tenshudai

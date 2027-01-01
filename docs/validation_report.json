@@ -280,7 +280,7 @@
     },
     "loudness_reasonable": {
       "ok": true,
-      "detail": "I=-16.37 LUFS, TP=-3.98 dBTP"
+      "detail": "I=-15.95 LUFS, TP=-4.09 dBTP"
     },
     "sampled_frames_not_black": {
       "ok": true,
@@ -297,8 +297,8 @@
   "warnings": [],
   "media": {
     "duration": 40.0,
-    "size_bytes": 13529914,
-    "bit_rate": 2705982,
+    "size_bytes": 13539093,
+    "bit_rate": 2707818,
     "video": {
       "codec_name": "h264",
       "width": 1080,
@@ -313,12 +313,12 @@
       "codec_name": "aac",
       "sample_rate": "48000",
       "channels": 2,
-      "bit_rate": "192231"
+      "bit_rate": "192239"
     },
     "loudness": {
-      "integrated_lufs": -16.37,
-      "true_peak_dbtp": -3.98,
-      "lra": 6.0
+      "integrated_lufs": -15.95,
+      "true_peak_dbtp": -4.09,
+      "lra": 6.3
     }
   },
   "status": "PASS"
