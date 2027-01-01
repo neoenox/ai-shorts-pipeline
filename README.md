@@ -127,6 +127,11 @@ Google AIレビュー（`docs/google_ai_review_kokujo.md`）の指摘を受け�
 - SHA-256：`22d39731033ffb175c4926fd250b953696ff90678fced4d5221e4cc1f8727e5d`
   （v2：`a73a5a6b1a96dfd81fef423823e886b4e7cec6246fee08c5de9479bbda726e62`／
   初回版：`db708af1413dab92474cfb5cd1f28a9092bdd01ab0408187ffad3f8d9e25452d`）
+- **YouTube 公開予約（2027-01-01）**：チャンネル「あのころ。」にアップロードし、
+  **2027-01-01（金・祝）20:30 JST** の予約公開でスケジュール設定済み（Studio 上の状態＝公開予約）。
+  動画ID `Nh7gn32oFLs`／`https://youtube.com/shorts/Nh7gn32oFLs`
+  タイトル「皇居。日本一の城に天守がない理由｜江戸城・天守の歴史【3Dジオラマ】」、
+  子ども向け＝いいえ、AI活用表記あり。予約時刻は Studio から変更可能。
 
 ---
 
