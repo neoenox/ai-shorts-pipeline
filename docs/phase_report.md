@@ -591,4 +591,8 @@
 - 再レンダ: frames 1–606 と 1045–1200 を5並列（launch_renders_v3b.ps1、output/logs_tokyoeki/render_v3b_1..5.log、全DONE・約2250–2280s/ワーカー）。607–1044 は v2 のまま。全1200f・missing=0・small=0・2330MB。
 - overlays 再生成（ui_cut2/5・ui_cut1_title 遅延）→ mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,704,821 bytes）。QC: output/qc_tokyoeki_v3/（38フレーム）・sheets/sheet_1..4.png・スチル確認 output/qc_tokyoeki_v3_stills/。
 - Gemini v3再レビュー（新規チャット・tokyoeki_upload_v3.mp4 crf28 7.29MB）: **条件付き公開可**。9/7/7/8/7/6/6（v2: 8.5/8/8/7.5/5.5/6.5/6）。残課題: 「復元/復原」の聞き取り（同音「ふくげん」のためASR推定の可能性）、Cut3炎サイズ、Cut5ドーム復原遷移、Cut1タイトルカードの縮小・透過、Cut6下部注釈のセーフゾーン、Cut4凡例の情報密度。
-- 投稿予定: **2027-01-03 (日) 20:30 JST**（皇居と同じ 20:30 JST 夜スロット。Studio でのアップロード／予約設定は未実施）。
+- YouTube 公開予約: **2027-01-03 (日) 20:30 JST**（皇居と同じ 20:30 JST 夜スロット）。
+  チャンネル「あのころ。」(UCBQ8nx5q0_P9NrtStUkSTEg) に Studio からアップロード済み。
+  動画ID `gybW2KSR8So`／`https://youtube.com/shorts/gybW2KSR8So`、タイトル「東京駅。赤レンガ駅舎が2度生まれた理由｜開業・戦災・復原の歴史【3Dジオラマ】」。
+  子ども向け=いいえ／有料プロモーション=なし／AI使用=あり／タグ12件（東京駅, 歴史, 日本史, 鉄道, shorts, 3D, Blender, AI, 雑学, 丸の内, ジオラマ, 東京）。
+  著作権・コミュニティガイドラインの初期チェックは問題なし。Studio コンテンツ一覧で「公開予約 2027/01/03」を確認。
