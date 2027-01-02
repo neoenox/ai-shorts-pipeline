@@ -501,8 +501,8 @@ def make_ui(cut_no):
         add_scrims(img)
     if cut_no == 2:
         draw_brand(img, 2)
-        draw_era_header(img, '1914 ｜ 開業', '赤レンガの駅舎', '1914年12月20日 開業\n設計：辰野金吾',
-                        '鉄骨レンガ造・地上3階\n長さ約335m、高さ約45m\n南北2つのドームとランタン', era_size=84,
+        draw_era_header(img, '1914 ｜ 開業', '赤レンガの駅舎', '1914年12月20日 開業',
+                        '設計：辰野金吾\n鉄骨レンガ造・地上3階\n南北2つのドーム', era_size=84,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 2)
     elif cut_no == 3:
@@ -519,8 +519,8 @@ def make_ui(cut_no):
         draw_footer(img, 4)
     elif cut_no == 5:
         draw_brand(img, 5)
-        draw_era_header(img, '2007–2012 ｜ 復原工事', 'よみがえった駅舎', '2007年 保存・復原工事に着手\n2012年10月1日 グランドオープン',
-                        '「復元」ではなく「復原」\n当時の姿に戻すのではなく、\n歴史を読み解き、価値をよみがえらせる', era_size=78,
+        draw_era_header(img, '2007–2012 ｜ 復原工事', 'よみがえった駅舎', '2007年 復原工事着手\n2012年10月1日 グランドオープン',
+                        '「復元」ではなく「復原」\n歴史を読み解き、価値をよみがえらせる', era_size=78,
                         era_is_japanese=True, sub_size=30)
         draw_footer(img, 5)
     elif cut_no == 6:
@@ -617,7 +617,8 @@ def mux_video(frames_dir, out_path, size=(1080, 1920), crf=17, preset='slow', au
         ov_idx += 1
 
     # UI per cut (Cut 1 is the prologue title card over the present-day station)
-    add_overlay(OVER / 'ui_cut1_title.png', 0.0, 5.2, 'v1')
+    # (v3: the title card arrives at 1.09 s, on the line "実は、二度生まれた姿です。" — the first second stays a clean dome close-up)
+    add_overlay(OVER / 'ui_cut1_title.png', 1.09, 5.2, 'v1')
     add_overlay(OVER / 'ui_cut2.png', 5.2, 13.2, 'v2')
     add_overlay(OVER / 'ui_cut3.png', 13.2, 20.2, 'v3')
     add_overlay(OVER / 'ui_cut4.png', 20.2, 27.2, 'v4')

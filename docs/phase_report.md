@@ -583,3 +583,11 @@
 - 再レンダ: frames 1–606 を5並列（launch_renders_v2.ps1、output/logs_tokyoeki/render_v2_1..5.log、全DONE・約1670s/ワーカー）。607–1200 は v1 のまま。全1200f・small=0・2336MB。
 - mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,615,438 bytes）。QCシート: output/qc_tokyoeki_v2/sheets/sheet_1..4.png。
 - Gemini v2再レビュー（新規チャット・tokyoeki_upload_v2.mp4 crf28 6.69MB）: 要修正。8.5/8.0/8.0/7.5/5.5/6.5/6.0（v1: 8/7/8/5/5/5/5）。指摘: 冒頭の寄りが体感できない、Cut2がくすんで見える、炎の塊感、Cut4〜5の間は改善。Cut2の明るさ・表記揺れはこちらの実フレーム確認で反論材料あり。残課題: 冒頭0〜1.5秒の再設計、炎の塊感と2階建て遷移、Cut2彩度アップ、上部カード文字削減。
+
+## 東京駅・丸の内駅舎 v3 (2026-01-02)
+- output/tokyoeki_shorts_1080x1920.mp4 — 40.000s / 1080x1920 / 30fps / 28,912,488 bytes / -16.11 LUFS / -4.07 dBTP / LRA 10.7 / 5,782,497 bps
+- SHA-256: 2462bf41c92831702b6e4ecbdf0ea532bfc7f6008d33041e0d24781cda2b2be2
+- 改訂（v2 Geminiレビュー指摘対応）: 冒頭 → Cut1 初期フレームを南ドーム寄りに変更＋タイトルカードを1.09秒開始へ遅延、Cut6終端を同ポーズへループ／時代色 → ERA_GRADE に frame156 を追加して Cut1 を夕景固定、Cut2 を暖色の昼（sun_e 8.6・空 0.500,0.610,0.760・bg_s 1.30）、Cut3 を暗い夜（sun_e 1.9・空 0.018,0.012,0.010・bg_s 0.40）へ／炎・煙・遷移 → make_flame_v3_mb/add_flame_tok で細長い多舌状炎へ置換、炎色を黄橙寄り（flame_a #f2912a / flame_b #d85c18 / flame_c #8f2c0a）、Scorch 焦げ跡と SmokeCover_* 追加で2階建て復旧の唐突さを低減／上部カード → Cut2/5 の解説カード削減。
+- 再レンダ: frames 1–606 と 1045–1200 を5並列（launch_renders_v3b.ps1、output/logs_tokyoeki/render_v3b_1..5.log、全DONE・約2250–2280s/ワーカー）。607–1044 は v2 のまま。全1200f・missing=0・small=0・2330MB。
+- overlays 再生成（ui_cut2/5・ui_cut1_title 遅延）→ mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,704,821 bytes）。QC: output/qc_tokyoeki_v3/（38フレーム）・sheets/sheet_1..4.png・スチル確認 output/qc_tokyoeki_v3_stills/。
+- Gemini v3再レビュー（新規チャット・tokyoeki_upload_v3.mp4 crf28 7.29MB）: **条件付き公開可**。9/7/7/8/7/6/6（v2: 8.5/8/8/7.5/5.5/6.5/6）。残課題: 「復元/復原」の聞き取り（同音「ふくげん」のためASR推定の可能性）、Cut3炎サイズ、Cut5ドーム復原遷移、Cut1タイトルカードの縮小・透過、Cut6下部注釈のセーフゾーン、Cut4凡例の情報密度。
