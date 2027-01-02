@@ -591,3 +591,4 @@
 - 再レンダ: frames 1–606 と 1045–1200 を5並列（launch_renders_v3b.ps1、output/logs_tokyoeki/render_v3b_1..5.log、全DONE・約2250–2280s/ワーカー）。607–1044 は v2 のまま。全1200f・missing=0・small=0・2330MB。
 - overlays 再生成（ui_cut2/5・ui_cut1_title 遅延）→ mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,704,821 bytes）。QC: output/qc_tokyoeki_v3/（38フレーム）・sheets/sheet_1..4.png・スチル確認 output/qc_tokyoeki_v3_stills/。
 - Gemini v3再レビュー（新規チャット・tokyoeki_upload_v3.mp4 crf28 7.29MB）: **条件付き公開可**。9/7/7/8/7/6/6（v2: 8.5/8/8/7.5/5.5/6.5/6）。残課題: 「復元/復原」の聞き取り（同音「ふくげん」のためASR推定の可能性）、Cut3炎サイズ、Cut5ドーム復原遷移、Cut1タイトルカードの縮小・透過、Cut6下部注釈のセーフゾーン、Cut4凡例の情報密度。
+- 投稿予定: **2027-01-03 (日) 20:30 JST**（皇居と同じ 20:30 JST 夜スロット。Studio でのアップロード／予約設定は未実施）。
