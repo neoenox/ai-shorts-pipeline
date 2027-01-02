@@ -592,7 +592,12 @@
 - overlays 再生成（ui_cut2/5・ui_cut1_title 遅延）→ mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,704,821 bytes）。QC: output/qc_tokyoeki_v3/（38フレーム）・sheets/sheet_1..4.png・スチル確認 output/qc_tokyoeki_v3_stills/。
 - Gemini v3再レビュー（新規チャット・tokyoeki_upload_v3.mp4 crf28 7.29MB）: **条件付き公開可**。9/7/7/8/7/6/6（v2: 8.5/8/8/7.5/5.5/6.5/6）。残課題: 「復元/復原」の聞き取り（同音「ふくげん」のためASR推定の可能性）、Cut3炎サイズ、Cut5ドーム復原遷移、Cut1タイトルカードの縮小・透過、Cut6下部注釈のセーフゾーン、Cut4凡例の情報密度。
 - YouTube 公開予約: **2027-01-03 (日) 20:30 JST**（皇居と同じ 20:30 JST 夜スロット）。
-  チャンネル「あのころ。」(UCBQ8nx5q0_P9NrtStUkSTEg) に Studio からアップロード済み。
-  動画ID `gybW2KSR8So`／`https://youtube.com/shorts/gybW2KSR8So`、タイトル「東京駅。赤レンガ駅舎が2度生まれた理由｜開業・戦災・復原の歴史【3Dジオラマ】」。
+  チャンネル「ミニ雑学ラボ」(UCBGc4WnbiGJzceAI3OtR9dw / @mini-zatsugaku-labo / Google: lm15developers@gmail.com=authuser 1) に Studio からアップロード済み。
+  動画ID `5ytDvxNfDV4`／`https://youtube.com/shorts/5ytDvxNfDV4`、タイトル「東京駅。赤レンガ駅舎が2度生まれた理由｜開業・戦災・復原の歴史【3Dジオラマ】」。
   子ども向け=いいえ／有料プロモーション=なし／AI使用=あり／タグ12件（東京駅, 歴史, 日本史, 鉄道, shorts, 3D, Blender, AI, 雑学, 丸の内, ジオラマ, 東京）。
-  著作権・コミュニティガイドラインの初期チェックは問題なし。Studio コンテンツ一覧で「公開予約 2027/01/03」を確認。
+  著作権・コミュニティガイドラインの初期チェックは問題なし。Studio ショート一覧で「公開予約 2027/01/03」を確認。
+- チャンネル誤りの修正記録: 初回は「あのころ。」(UCBQ8nx5q0_P9NrtStUkSTEg / @anokoro_ch / gemienox003@gmail.com=authuser 2) に
+  誤ってアップロード・予約設定（旧ID `gybW2KSR8So`）。ユーザー指摘により未公開のうちに完全削除し、ミニ雑学ラボへ再アップロード。
+  アカウント対応表: neoenox@gmail.com=個人(@neoeno, authuser 0) / lm15developers@gmail.com=ミニ雑学ラボ(authuser 1) /
+  gemienox003@gmail.com=あのころ。(authuser 2) / kaenozu@gmail.com=寄り道ラボ / doubutsu.dangi@gmail.com=AI談義。
+  なお皇居(Nh7gn32oFLs)は「あのころ。」で公開済みのまま（本シリーズの他作品はミニ雑学ラボ）。
