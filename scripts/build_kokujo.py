@@ -603,10 +603,10 @@ def key_flame(ob, fs, t_birth, t_end=7.0, seed=0, wob=0.20, fade_in=0.28, fade_o
     bs.key_scale(ob, clean_keys(keys), interp='BEZIER')
 
 
-def add_flame(era, name, loc, w, h, t_birth, t_end=7.0, seed=0, cut_len=7.0):
+def add_flame(era, name, loc, w, h, t_birth, t_end=7.0, seed=0, cut_len=7.0, wob=0.20):
     mb = make_flame_mb(w, h, seed=seed)
     ob = era.add(name, mb, loc=loc, rot_z=0.0, instant=True)
-    key_flame(ob, era.cut_start, t_birth, t_end=t_end, seed=seed * 7 + 3, cut_len=cut_len)
+    key_flame(ob, era.cut_start, t_birth, t_end=t_end, seed=seed * 7 + 3, cut_len=cut_len, wob=wob)
     return ob
 
 

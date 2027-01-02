@@ -143,56 +143,56 @@
           },
           {
             "id": "c4a",
-            "expected_start": 20.34,
-            "detected_start": 20.33,
+            "expected_start": 20.36,
+            "detected_start": 20.35,
             "start_err": -0.01,
-            "expected_end": 22.638,
-            "detected_end": 22.648,
+            "expected_end": 22.658,
+            "detected_end": 22.668,
             "end_err": 0.01
           },
           {
             "id": "c4b",
-            "expected_start": 22.738,
-            "detected_start": 22.728,
+            "expected_start": 22.878,
+            "detected_start": 22.868,
             "start_err": -0.01,
-            "expected_end": 23.929,
-            "detected_end": 23.939,
+            "expected_end": 24.069,
+            "detected_end": 24.079,
             "end_err": 0.01
           },
           {
             "id": "c4c",
-            "expected_start": 24.029,
-            "detected_start": 24.019,
+            "expected_start": 24.289,
+            "detected_start": 24.279,
             "start_err": -0.01,
-            "expected_end": 25.147,
-            "detected_end": 25.157,
+            "expected_end": 25.407,
+            "detected_end": 25.417,
             "end_err": 0.01
           },
           {
             "id": "c5a",
-            "expected_start": 27.34,
-            "detected_start": 27.33,
+            "expected_start": 27.46,
+            "detected_start": 27.45,
             "start_err": -0.01,
-            "expected_end": 28.861,
-            "detected_end": 28.871,
+            "expected_end": 28.981,
+            "detected_end": 28.991,
             "end_err": 0.01
           },
           {
             "id": "c5b",
-            "expected_start": 28.981,
-            "detected_start": 28.971,
+            "expected_start": 29.201,
+            "detected_start": 29.191,
             "start_err": -0.01,
-            "expected_end": 30.479,
-            "detected_end": 30.489,
+            "expected_end": 30.699,
+            "detected_end": 30.709,
             "end_err": 0.01
           },
           {
             "id": "c5c",
-            "expected_start": 30.599,
-            "detected_start": 30.589,
+            "expected_start": 30.919,
+            "detected_start": 30.909,
             "start_err": -0.01,
-            "expected_end": 31.231,
-            "detected_end": 31.241,
+            "expected_end": 31.551,
+            "detected_end": 31.561,
             "end_err": 0.01
           },
           {
@@ -254,10 +254,10 @@
         },
         {
           "cut": "cut4",
-          "narration_start": 20.34,
-          "narration_end": 25.147,
-          "total": 4.807,
-          "lead": 0.14,
+          "narration_start": 20.36,
+          "narration_end": 25.407,
+          "total": 5.047,
+          "lead": 0.16,
           "slot": [
             20.2,
             27.2
@@ -265,10 +265,10 @@
         },
         {
           "cut": "cut5",
-          "narration_start": 27.34,
-          "narration_end": 31.231,
-          "total": 3.891,
-          "lead": 0.14,
+          "narration_start": 27.46,
+          "narration_end": 31.551,
+          "total": 4.091,
+          "lead": 0.26,
           "slot": [
             27.2,
             34.8
@@ -289,12 +289,12 @@
     },
     "loudness_reasonable": {
       "ok": true,
-      "detail": "I=-16.14 LUFS, TP=-4.07 dBTP"
+      "detail": "I=-16.11 LUFS, TP=-4.07 dBTP"
     },
     "sampled_frames_not_black": {
       "ok": true,
       "detail": {
-        "min_mean_luminance": 0.278
+        "min_mean_luminance": 0.299
       }
     },
     "final_contact_sheet_created": {
@@ -306,8 +306,8 @@
   "warnings": [],
   "media": {
     "duration": 40.0,
-    "size_bytes": 25986544,
-    "bit_rate": 5197308,
+    "size_bytes": 28465278,
+    "bit_rate": 5693055,
     "video": {
       "codec_name": "h264",
       "width": 1080,
@@ -322,12 +322,12 @@
       "codec_name": "aac",
       "sample_rate": "48000",
       "channels": 2,
-      "bit_rate": "192241"
+      "bit_rate": "192218"
     },
     "loudness": {
-      "integrated_lufs": -16.14,
+      "integrated_lufs": -16.11,
       "true_peak_dbtp": -4.07,
-      "lra": 10.8
+      "lra": 10.7
     }
   },
   "status": "PASS"

@@ -575,3 +575,11 @@
 - 1280→1200f レンダリング（1080x1920, samples 12）。実行環境側の ^C 割り込みで3ワーカーが2度停止し、欠落（177–400 / 578–800 / 1063–1200）を追加ワーカーで補完して完走（2363MB）。
 - postprocess.py を東京駅版に更新（CAPTIONS 16文・UIヘッダー/ファクト・タイトルカード・凡例「1964年の丸の内（模式）」・cut6スクリム・メタデータ）。validate_output.py 17チェック全PASS。preview_tokyoeki_540p.mp4 作成（4,348,743 bytes）。
 - Geminiレビュー（docs/google_ai_review_tokyoeki.md）: 初回 = 要修正。8/7/8/5/5/5/5。(4)「1914年カット背景に高層ビル」は実フレーム確認（output/qc_tokyoeki/cut2_check.png）の結果、Cut2は明治の低層煉瓦町家のみで誤読と確認。残課題: 冒頭フック、Cut1→Cut2の時代差の視覚化、炎・煙の質感、Cut4〜5の間。
+
+## 東京駅・丸の内駅舎 v2 (2027-01-02)
+- output/tokyoeki_shorts_1080x1920.mp4 — 40.000s / 1080x1920 / 30fps / 28,465,278 bytes / -16.11 LUFS / -4.07 dBTP / LRA 10.7 / 5,693,055 bps
+- SHA-256: b62df4e11bc70205f6f171fea290ce80b5850469f7904f8f95ec973a78020137
+- 改訂（初回Geminiレビュー指摘対応）: 冒頭フック → Cut1 カメラを5キー化（0→約1.0秒で南ドームへ寄り保持→引き）／Cut2→Cut3 時代色対比 → Cut2 を明るい昼（sun_e 6.2・空 0.340,0.430,0.560）、Cut3 を暗い1945年固定（sun_e 3.4・空 0.045,0.022,0.014）＋Cut2 カメラ4キー化／炎・煙 → 屋根火13点・wob 0.26–0.32・炎色減衰（flame_a/b/c）・グローライト3基（820/820/600W）・半透明ディザ煙（smoke_soft_dark / smoke_soft_pale）・火の粉34／ナレーション間合い → Cut4 gap 0.10→0.22・lead 0.16、Cut5 gap 0.12→0.22・lead 0.26（timings_raw.json パッチ、audio・overlays 再生成、字幕 c4a–c5c 更新）。
+- 再レンダ: frames 1–606 を5並列（launch_renders_v2.ps1、output/logs_tokyoeki/render_v2_1..5.log、全DONE・約1670s/ワーカー）。607–1200 は v1 のまま。全1200f・small=0・2336MB。
+- mux（--stage mux）→ validate_output.py 17チェック全PASS → preview_tokyoeki_540p.mp4 再作成（4,615,438 bytes）。QCシート: output/qc_tokyoeki_v2/sheets/sheet_1..4.png。
+- Gemini v2再レビュー（新規チャット・tokyoeki_upload_v2.mp4 crf28 6.69MB）: 要修正。8.5/8.0/8.0/7.5/5.5/6.5/6.0（v1: 8/7/8/5/5/5/5）。指摘: 冒頭の寄りが体感できない、Cut2がくすんで見える、炎の塊感、Cut4〜5の間は改善。Cut2の明るさ・表記揺れはこちらの実フレーム確認で反論材料あり。残課題: 冒頭0〜1.5秒の再設計、炎の塊感と2階建て遷移、Cut2彩度アップ、上部カード文字削減。

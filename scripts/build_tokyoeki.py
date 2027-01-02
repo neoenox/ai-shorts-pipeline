@@ -115,11 +115,11 @@ def add_materials():
         'gold':             ('#d9a83f', 0.35, 0.65, None, 0, 0.18, 10.0, 0.04),
         'shink_blue':       ('#2f66a8', 0.42, 0.18, None, 0, 0.08, 8.0, 0.02),
         'garden_path':      ('#b0a68e', 0.90, 0.0, None, 0, 0.30, 8.0, 0.07),
-        # fire / ruin (same recipe as the Kokujo fire cut)
-        'flame_a':          ('#ff7414', 0.50, 0.0, '#ff6408', 1.55, 0.0, 1.0, 0.0),
-        'flame_b':          ('#d8320a', 0.55, 0.0, '#d62800', 1.0, 0.0, 1.0, 0.0),
-        'flame_c':          ('#8a1606', 0.60, 0.0, '#961200', 0.6, 0.20, 4.0, 0.0),
-        'ember':            ('#ff8c20', 0.50, 0.0, '#ff8c20', 1.8, 0.0, 1.0, 0.0),
+        # fire / ruin (Kokujo recipe, emission toned down so AgX keeps it orange, not salmon)
+        'flame_a':          ('#e85a10', 0.50, 0.0, '#ff4a00', 0.85, 0.0, 1.0, 0.0),
+        'flame_b':          ('#c02606', 0.55, 0.0, '#b81c00', 0.55, 0.0, 1.0, 0.0),
+        'flame_c':          ('#7a1204', 0.60, 0.0, '#6e0e00', 0.35, 0.20, 4.0, 0.0),
+        'ember':            ('#ff7a10', 0.50, 0.0, '#ff7a10', 1.5, 0.0, 1.0, 0.0),
         'smoke_dark':       ('#000000', 1.0, 0.0, '#56524c', 1.0, 0.0, 1.0, 0.0),
         'smoke_pale':       ('#000000', 1.0, 0.0, '#8a867e', 1.0, 0.0, 1.0, 0.0),
         'charred':          ('#3a332c', 0.95, 0.0, None, 0, 0.34, 6.0, 0.10),
@@ -137,6 +137,65 @@ def add_materials():
     for name, args in extra.items():
         if name not in MATS:
             MATS[name] = bs.make_mat(name, *args)
+    # translucent smoke for the 1945 cut (dithered alpha so overlapping puffs blend)
+    for name, col, a, em, es in (('smoke_soft_dark', '#2f2d2a', 0.62, '#3a3835', 0.55),
+                                 ('smoke_soft_pale', '#6e6a64', 0.46, '#6a665f', 0.60)):
+        m = bs.make_mat(name, col, 1.0, 0.0, em, es, 0.0, 1.0, 0.0)
+        bsdf = m.node_tree.nodes.get('Principled BSDF')
+        if bsdf:
+            bsdf.inputs['Alpha'].default_value = a
+        try:
+            m.surface_render_method = 'DITHERED'
+        except Exception:
+            pass
+        m.use_backface_culling = True
+        MATS[name] = m
+
+
+def make_puff_soft_mb(mat='smoke_soft_dark', seed=0):
+    """Smoother 4-lobe smoke billow (translucent material)."""
+    rng = random.Random(seed)
+    mb = MB()
+    for ox, oy, oz, rr in ((0.0, 0.0, 0.0, 0.50), (0.22, 0.05, 0.12, 0.36),
+                           (-0.24, -0.06, -0.04, 0.34), (0.05, 0.10, 0.26, 0.30)):
+        rx = rr * rng.uniform(0.90, 1.10)
+        ry = rr * rng.uniform(0.88, 1.08)
+        rz = rr * 0.86 * rng.uniform(0.90, 1.10)
+        mb.ellipsoid(ox + rng.uniform(-0.04, 0.04), oy + rng.uniform(-0.04, 0.04),
+                     oz + rng.uniform(-0.03, 0.03), rx, ry, rz, mat, seg=10, rings=6)
+    return mb
+
+
+def add_puff_soft(era, name, mat, loc, t_birth, rise, drift, s_end, life=3.2, seed=0, squash=0.9,
+                  cut_len=7.0):
+    """Same animation as build_kokujo.add_puff, with the translucent billow mesh."""
+    fs = era.cut_start
+    rng = random.Random(seed)
+    mb = make_puff_soft_mb(mat, seed)
+    ob = era.add(name, mb, loc=loc, rot_z=rng.uniform(0, 6.28), instant=True)
+    fb = fs + int(round(t_birth * FPS))
+    f_cut = fs + int(round(cut_len * FPS)) + 4
+    f_fe = min(fb + max(6, int(round(life * FPS))), f_cut)
+    sx = s_end * rng.uniform(0.86, 1.14)
+    sy = s_end * rng.uniform(0.86, 1.14)
+    sz = s_end * squash * rng.uniform(0.86, 1.14)
+    grow_f = max(4, int(round((f_fe - fb) * 0.5)))
+    x0, y0, z0 = loc
+    dx, dy = drift
+    bs.key_scale(ob, clean_keys([
+        (fs - 1, (0.001, 0.001, 0.001)), (fb, (0.001, 0.001, 0.001)),
+        (fb + grow_f, (0.60 * sx, 0.60 * sy, 0.60 * sz)),
+        (f_fe, (sx, sy, sz)), (f_cut, (1.12 * sx, 1.12 * sy, 1.08 * sz))]), interp='BEZIER')
+    bs.key_axis(ob, 0, clean_keys([(fs - 1, x0), (fb, x0), (f_cut, x0 + dx)]),
+                interp='BEZIER', auto_clamped=True)
+    bs.key_axis(ob, 1, clean_keys([(fs - 1, y0), (fb, y0), (f_cut, y0 + dy)]),
+                interp='BEZIER', auto_clamped=True)
+    bs.key_axis(ob, 2, clean_keys([(fs - 1, z0), (fb, z0),
+                                   (fb + int((f_fe - fb) * 0.40), z0 + 0.46 * rise),
+                                   (fb + int((f_fe - fb) * 0.82), z0 + 0.92 * rise),
+                                   (f_cut, z0 + rise * 1.10)]),
+                interp='BEZIER', auto_clamped=True)
+    return ob
 
 
 # ----------------------------------------------------------------------------
@@ -805,28 +864,41 @@ def build_war_1945():
     _people_static(era, rngp, [(x, y) for x, y in spots[:4]], prefix='Person', z=G_TOP + 0.002)
     # the postwar 2-storey roof rises out of the smoke
     era.add('Roof2', make_roof2_mb(), loc=(0, 0, Z_F2), instant=False, birth=2.95, dur=0.55, style='grow_xy')
-    # ---- flames: roof line, domes, upper facade ----
+    # ---- flames: roof line (two staggered rows), domes, upper facade ----
     seed = 1
-    roof_fire = [(-5.2, 0.78), (-4.0, 0.60), (-2.9, 0.72), (-1.6, 0.56), (-0.4, 0.68),
-                 (0.9, 0.58), (2.2, 0.74), (3.6, 0.60), (5.0, 0.72)]
+    rf = random.Random(1944)
+    roof_fire = [(-5.30, 1.00), (-4.40, 0.86), (-3.50, 1.04), (-2.60, 0.88), (-1.70, 1.00), (-0.80, 0.86),
+                 (0.10, 1.02), (1.00, 0.90), (1.90, 1.00), (2.80, 0.86), (3.70, 1.04), (4.60, 0.88),
+                 (5.25, 0.96)]
     for i, (x, w) in enumerate(roof_fire):
-        tb = 0.30 + 0.09 * (i % 5)
-        add_flame(era, f'FireRoof_{i:02d}', (x, -0.95 + 0.35 * ((i * 7) % 3), 3.36 + 0.24 * (i % 2)),
-                  w, 0.70 + 0.20 * (i % 3), tb, t_end=2.45 + 0.12 * (i % 3), seed=seed, cut_len=span)
+        tb = 0.16 + 0.05 * (i % 6) + rf.uniform(0.0, 0.08)
+        add_flame(era, f'FireRoof_{i:02d}', (x + rf.uniform(-0.14, 0.14), -1.00 + 0.34 * ((i * 7) % 3),
+                                             3.26 + 0.26 * (i % 2)),
+                  w, 0.74 + 0.26 * (i % 3), tb, t_end=2.40 + 0.14 * (i % 3), seed=seed, cut_len=span, wob=0.32)
         seed += 1
+        if i % 2 == 0:
+            add_flame(era, f'FireBack_{i:02d}', (x + 0.42 + rf.uniform(-0.2, 0.2), 0.20 + 0.22 * (i % 2),
+                                                 3.46 + 0.18 * (i % 2)),
+                      w * 0.78, 0.66 + 0.20 * ((i + 1) % 3), tb + 0.14, t_end=2.34 + 0.12 * ((i + 1) % 3),
+                      seed=seed, cut_len=span, wob=0.28)
+            seed += 1
     for sx, nm in ((-1, 'L'), (1, 'R')):
-        add_flame(era, f'FireDome{nm}_A', (sx * (DOME_X - 0.35), DOME_Y - 0.3, 4.50), 0.95, 1.25,
-                  0.55, t_end=2.35, seed=seed, cut_len=span)
-        seed += 1
-        add_flame(era, f'FireDome{nm}_B', (sx * (DOME_X + 0.45), DOME_Y + 0.1, 4.28), 0.80, 1.02,
-                  0.85, t_end=2.30, seed=seed, cut_len=span)
-        seed += 1
-        add_flame(era, f'FireDome{nm}_C', (sx * DOME_X, DOME_Y - 0.1, 5.22), 0.62, 0.82,
-                  1.20, t_end=2.50, seed=seed, cut_len=span)
-        seed += 1
-    for i, x in enumerate((-5.0, -3.4, -1.8, 1.8, 3.4, 5.0)):
-        add_flame(era, f'Fire3F_{i:02d}', (x, SY_F - 0.35, 3.20), 0.64, 0.84,
-                  0.95 + 0.08 * (i % 3), t_end=2.55, seed=seed, cut_len=span)
+        dome_flames = [
+            ('A', (-0.62, -0.46, 4.30), 0.86, 1.10, 0.42, 2.30, 0.26),
+            ('B', (0.58, 0.10, 4.18), 0.78, 0.96, 0.62, 2.26, 0.26),
+            ('C', (-0.10, -0.34, 4.72), 0.82, 1.08, 0.86, 2.42, 0.28),
+            ('D', (0.20, 0.22, 5.10), 0.58, 0.86, 1.10, 2.46, 0.26),
+            ('E', (0.00, -0.06, 5.52), 0.46, 0.70, 1.38, 2.52, 0.24),
+        ]
+        for tag, (ox, oy, oz), w, h, tb, te, wb in dome_flames:
+            add_flame(era, f'FireDome{nm}_{tag}', (sx * (DOME_X + ox), DOME_Y + oy, oz), w, h, tb,
+                      t_end=te, seed=seed, cut_len=span, wob=wb)
+            seed += 1
+    # a few fires along the 3rd-floor cornice (irregular, overlapping the eaves)
+    for i, x in enumerate((-4.7, -2.4, 0.0, 2.4, 4.7)):
+        add_flame(era, f'Fire3F_{i:02d}', (x + rf.uniform(-0.12, 0.12), SY_F - 0.36, 3.14 + 0.05 * (i % 2)),
+                  0.66 + 0.08 * (i % 2), 0.80 + 0.10 * (i % 2), 0.80 + 0.09 * (i % 3),
+                  t_end=2.52 + 0.07 * (i % 3), seed=seed, cut_len=span, wob=0.30)
         seed += 1
     # ---- collapse: domes, then the whole third floor ----
     from build_kokujo import topple
@@ -834,54 +906,102 @@ def build_war_1945():
     topple(dr, era, 2.18, dur_s=0.58, tilt=0.16)
     topple(f3, era, 2.46, dur_s=0.72, tilt=0.045)
     # ---- burst flames where the roof caved in ----
-    for i, (x, w) in enumerate([(-5.3, 1.15), (-4.1, 1.30), (-2.8, 1.20), (-1.5, 1.35), (-0.2, 1.28),
-                                (1.1, 1.35), (2.4, 1.20), (3.7, 1.30), (5.0, 1.12)]):
-        add_flame(era, f'FireBurst_{i:02d}', (x, -0.7 + 0.30 * (i % 3), 2.50 + 0.12 * (i % 2)),
-                  w, 1.10 + 0.22 * (i % 3), 2.42 + 0.07 * (i % 4), t_end=4.55 + 0.10 * (i % 3),
-                  seed=seed, cut_len=span)
+    burst = [(-5.35, 1.18), (-4.45, 1.32), (-3.55, 1.20), (-2.65, 1.38), (-1.75, 1.26), (-0.85, 1.34),
+             (0.05, 1.24), (0.95, 1.38), (1.85, 1.28), (2.75, 1.36), (3.65, 1.22), (4.55, 1.34), (5.35, 1.16)]
+    for i, (x, w) in enumerate(burst):
+        add_flame(era, f'FireBurst_{i:02d}', (x + rf.uniform(-0.12, 0.12), -0.70 + 0.30 * (i % 3),
+                                             2.46 + 0.12 * (i % 2)),
+                  w, 1.06 + 0.24 * (i % 3), 2.38 + 0.05 * (i % 5), t_end=4.52 + 0.10 * (i % 3),
+                  seed=seed, cut_len=span, wob=0.30)
         seed += 1
-    for i, x in enumerate((-4.8, -2.6, 0.0, 2.6, 4.8)):
-        add_flame(era, f'Fire2F_{i:02d}', (x, SY_F - 0.42, 2.28), 0.62, 0.74,
-                  2.62 + 0.08 * (i % 3), t_end=4.35 + 0.1 * (i % 2), seed=seed, cut_len=span)
+    for i, x in enumerate((-4.7, -1.9, 1.9, 4.7)):
+        add_flame(era, f'Fire2F_{i:02d}', (x + rf.uniform(-0.12, 0.12), SY_F - 0.44, 2.24 + 0.05 * (i % 2)),
+                  0.70 + 0.08 * (i % 2), 0.80 + 0.10 * ((i + 1) % 2), 2.58 + 0.08 * (i % 3),
+                  t_end=4.30 + 0.1 * (i % 2), seed=seed, cut_len=span, wob=0.30)
         seed += 1
     # distant town fires on the rooftops
-    for i, (x, y, z) in enumerate([(-9.4, 9.5, 1.95), (2.3, 9.6, 2.45), (6.7, 9.9, 1.78), (9.7, 9.5, 2.02)]):
-        add_flame(era, f'FireTown_{i}', (x, y, z), 0.92, 1.02, 0.7 + 0.22 * i, t_end=5.6,
-                  seed=seed, cut_len=span)
+    for i, (x, y, z) in enumerate([(-9.4, 9.5, 1.95), (-4.2, 9.9, 2.20), (2.3, 9.6, 2.45), (6.7, 9.9, 1.78),
+                                   (9.7, 9.5, 2.02), (-7.0, 8.8, 1.65), (4.8, 9.2, 1.62)]):
+        add_flame(era, f'FireTown_{i}', (x, y, z), 0.88 + 0.10 * (i % 2), 1.00 + 0.12 * (i % 2), 0.7 + 0.20 * i,
+                  t_end=5.6, seed=seed, cut_len=span, wob=0.26)
         seed += 1
+    # ---- fire glow: flickering orange point lights on the burning facade ----
+    rl = random.Random(1946)
+    for li, (lx, ly, lz, peak) in enumerate([(-3.1, -2.2, 3.0, 820.0), (3.1, -2.2, 3.0, 820.0),
+                                             (0.0, -2.9, 4.4, 600.0)]):
+        ld = bpy.data.lights.new(f'WAR_1945__FireGlow_{li}', 'POINT')
+        ld.color = (1.0, 0.42, 0.14)
+        ld.energy = 0.0
+        ld.shadow_soft_size = 1.6
+        try:
+            ld.use_shadow = False
+        except Exception:
+            pass
+        lo = bpy.data.objects.new(f'WAR_1945__FireGlow_{li}', ld)
+        era.col.objects.link(lo)
+        lo.parent = era.root
+        lo.location = (lx, ly, lz)
+        keys = [(fs - 1, 0.0), (fs + 4, 0.0), (fs + 16, peak * 0.55), (fs + 26, peak)]
+        f = fs + 30
+        while f < fe - 12:
+            keys.append((f, peak * rl.uniform(0.55, 1.05)))
+            f += rl.randint(3, 6)
+        keys.append((fe - 6, peak * 0.6))
+        keys.append((fe + 1, 0.0))
+        for fr, en in keys:
+            ld.energy = en
+            ld.keyframe_insert('energy', frame=fr)
+        bs.set_fcurve_interp(ld, 'LINEAR')
     # ---- embers / debris ----
     re = random.Random(1945)
-    for i in range(22):
+    for i in range(34):
         x = re.uniform(-5.4, 5.4)
-        tb = re.uniform(1.95, 2.95)
-        add_ember(era, f'Ember_{i:02d}', (x, re.uniform(-1.4, 0.4), 3.0 + re.uniform(0, 0.9)), tb,
-                  dx=re.uniform(-2.2, 2.2), dy=re.uniform(-1.8, 0.9), apex=re.uniform(1.2, 2.4),
-                  z_end=re.uniform(0.3, 2.4), size=re.uniform(0.07, 0.14), flight=re.uniform(0.9, 1.5),
+        tb = re.uniform(1.90, 3.30)
+        add_ember(era, f'Ember_{i:02d}', (x, re.uniform(-1.4, 0.4), 2.9 + re.uniform(0, 1.0)), tb,
+                  dx=re.uniform(-2.2, 2.2), dy=re.uniform(-1.8, 0.9), apex=re.uniform(1.1, 2.4),
+                  z_end=re.uniform(0.3, 2.4), size=re.uniform(0.055, 0.12), flight=re.uniform(0.9, 1.5),
                   seed=4000 + i)
-    # ---- smoke column ----
+    # ---- small smoke tufts right on the flames (grounds the fire) ----
+    rs0 = random.Random(4400)
+    k = 0
+    t = 0.30
+    while t < 4.7:
+        x = rs0.choice(roof_fire)[0] + rs0.uniform(-0.3, 0.3)
+        zt = (3.25 + rs0.uniform(0.0, 0.35)) if t < 2.5 else (2.45 + rs0.uniform(0.0, 0.3))
+        add_puff_soft(era, f'SmokeLow_{k:02d}', ('smoke_soft_dark' if k % 3 else 'smoke_soft_pale'),
+                      (x, rs0.uniform(-1.1, 0.2), zt), t, rise=rs0.uniform(0.9, 1.7),
+                      drift=(rs0.uniform(0.4, 1.0), rs0.uniform(0.15, 0.4)),
+                      s_end=rs0.uniform(0.50, 0.86), life=rs0.uniform(0.8, 1.3), seed=5300 + k, squash=0.82,
+                      cut_len=span)
+        k += 1
+        t += 0.11
+    # ---- dense smoke column from the burning roof; after the collapse, from the burst seats ----
     rs = random.Random(4500)
     k = 0
-    t = 0.08
-    while t < span - 0.22:
-        x = rs.uniform(-5.4, 5.4)
-        y = rs.uniform(-1.2, 0.6)
-        zbase = (3.50 + rs.uniform(0, 0.5)) if t < 2.5 else (2.50 + rs.uniform(0, 0.35))
-        if t > 2.4 and rs.random() < 0.35:
-            x = rs.choice((-DOME_X, DOME_X)) + rs.uniform(-0.5, 0.5)
-        if t < 2.5:
-            rise, drift, lf = rs.uniform(2.8, 4.2), (rs.uniform(0.6, 1.8), rs.uniform(0.3, 0.9)), rs.uniform(1.9, 2.5)
+    t = 0.06
+    while t < span - 0.14:
+        if t < 2.45:
+            x = rs.choice(roof_fire)[0] + rs.uniform(-0.4, 0.4)
+            y = rs.uniform(-1.15, 0.55)
+            zbase = 3.32 + rs.uniform(0.0, 0.5)
+            rise, drift, lf = rs.uniform(2.4, 3.8), (rs.uniform(0.7, 1.9), rs.uniform(0.3, 0.9)), rs.uniform(1.5, 2.3)
+            s_end = rs.uniform(1.05, 1.75)
+            mat = 'smoke_soft_dark' if k % 4 else 'smoke_soft_pale'
         else:
-            rise, drift, lf = rs.uniform(1.3, 2.3), (rs.uniform(0.4, 1.3), rs.uniform(0.0, 0.45)), rs.uniform(1.8, 2.6)
-        add_puff(era, f'Smoke_{k:02d}', ('smoke_dark' if k % 3 else 'smoke_pale'), (x, y, zbase), t,
-                 rise=rise, drift=drift,
-                 s_end=rs.uniform(1.30, 2.10), life=lf, seed=5000 + k, squash=0.85,
-                 cut_len=span)
+            x = rs.choice(burst)[0] + rs.uniform(-0.4, 0.4)
+            y = rs.uniform(-1.2, 0.5)
+            zbase = 2.42 + rs.uniform(0.0, 0.45)
+            rise, drift, lf = rs.uniform(1.8, 3.0), (rs.uniform(0.5, 1.6), rs.uniform(0.1, 0.55)), rs.uniform(1.6, 2.4)
+            s_end = rs.uniform(0.95, 1.66)
+            mat = 'smoke_soft_dark' if k % 3 else 'smoke_soft_pale'
+        add_puff_soft(era, f'Smoke_{k:03d}', mat, (x, y, zbase), t, rise=rise, drift=drift,
+                      s_end=s_end, life=lf, seed=5000 + k, squash=0.82, cut_len=span)
         k += 1
-        t += 0.15
+        t += 0.085
     # a few embers near the end still glowing on the ruined roof
-    for i, (x, w) in enumerate([(-3.4, 0.70), (-0.4, 0.60), (2.8, 0.68)]):
+    for i, (x, w) in enumerate([(-3.4, 0.70), (-1.0, 0.56), (0.8, 0.62), (2.8, 0.68), (4.7, 0.60)]):
         add_flame(era, f'FireLow_{i}', (x, -0.9, 2.62), w, 0.46, 3.9 + 0.1 * i, t_end=5.3 + 0.1 * i,
-                  seed=seed + 10 + i, cut_len=span)
+                  seed=seed + 10 + i, cut_len=span, wob=0.26)
     era.finalize()
     return era
 
@@ -952,16 +1072,19 @@ def build_restore():
 # Loop: cut6 end pose == cut1 start pose.
 # ----------------------------------------------------------------------------
 CUT_POSES_TOKYOEKI = {
-    # cut1: wide establishing over the plaza -> push in toward the facade
+    # cut1 (hook): loop pose -> whip push-in on the south dome -> pull back out to the 1914 view
     'cut1': ((1, 156), [
         (0.00, 17.0, 33.0, 45.0, 0.0, 1.0, 2.3, 0.0, -1.6, 3.0, 0.68),
-        (0.50, 13.0, 31.0, 40.5, 0.0, 0.8, 2.5, 0.0, -1.7, 3.0, 0.62),
-        (1.00, 9.0, 28.0, 36.5, 0.0, 0.5, 2.8, 0.0, -1.8, 3.1, 0.58),
+        (0.20, 8.0, 20.5, 21.0, 4.35, -0.70, 3.75, 4.65, -0.90, 3.80, 0.50),
+        (0.46, 13.0, 19.0, 20.0, 4.20, -0.80, 3.65, 4.75, -1.00, 3.65, 0.48),
+        (0.72, 6.0, 23.0, 27.0, 1.8, -0.1, 3.2, 1.9, -1.4, 3.2, 0.54),
+        (1.00, 2.0, 27.0, 36.5, 0.0, 0.4, 2.8, 0.0, -1.7, 3.0, 0.58),
     ], 'smooth'),
-    # cut2: 1914 — swing right toward the south dome, steam rising over the roof
+    # cut2: 1914 daylight — sweep left over the low Meiji town, then across to the dome with steam
     'cut2': ((157, 396), [
-        (0.00, 9.0, 28.0, 36.5, 0.0, 0.5, 2.8, 0.0, -1.8, 3.1, 0.58),
-        (0.50, 17.0, 29.5, 37.5, 0.5, 0.35, 2.85, 0.5, -1.6, 3.0, 0.56),
+        (0.00, 2.0, 27.0, 36.5, 0.0, 0.4, 2.8, 0.0, -1.7, 3.0, 0.58),
+        (0.36, -13.0, 22.0, 32.0, -1.0, 1.1, 3.0, -0.8, -1.1, 3.1, 0.52),
+        (0.70, 7.0, 25.0, 34.0, 0.2, 0.8, 3.0, 0.2, -1.3, 3.1, 0.54),
         (1.00, 22.0, 29.0, 38.0, 1.0, 0.2, 3.0, 1.0, -1.4, 3.2, 0.56),
     ], 'smooth'),
     # cut3: 1945 — hold while the roof burns, drift to a wider, higher look
@@ -994,8 +1117,10 @@ CUT_POSES_TOKYOEKI = {
 
 ERA_GRADE = {
     1:    dict(sun_e=4.6, sun_c=(1.0, 0.78, 0.56), bg=(0.030, 0.042, 0.060, 1.0), bg_s=0.55),
-    157:  dict(sun_e=5.2, sun_c=(1.0, 0.82, 0.56), bg=(0.050, 0.046, 0.040, 1.0), bg_s=0.55),
+    157:  dict(sun_e=6.2, sun_c=(1.0, 0.94, 0.84), bg=(0.340, 0.430, 0.560, 1.0), bg_s=1.00),
+    396:  dict(sun_e=6.2, sun_c=(1.0, 0.94, 0.84), bg=(0.340, 0.430, 0.560, 1.0), bg_s=1.00),
     397:  dict(sun_e=3.4, sun_c=(1.0, 0.52, 0.32), bg=(0.045, 0.022, 0.014, 1.0), bg_s=0.60),
+    606:  dict(sun_e=3.4, sun_c=(1.0, 0.52, 0.32), bg=(0.045, 0.022, 0.014, 1.0), bg_s=0.60),
     607:  dict(sun_e=5.0, sun_c=(0.98, 0.86, 0.66), bg=(0.034, 0.038, 0.044, 1.0), bg_s=0.58),
     817:  dict(sun_e=4.8, sun_c=(1.0, 0.80, 0.58), bg=(0.036, 0.042, 0.054, 1.0), bg_s=0.56),
     1045: dict(sun_e=4.6, sun_c=(1.0, 0.78, 0.56), bg=(0.030, 0.042, 0.060, 1.0), bg_s=0.55),
